@@ -1,8 +1,15 @@
-import { X, Truck, Building2, Route, CalendarClock, Clock, MessageSquare, AlertTriangle, XCircle } from 'lucide-react'
+import { X, Truck, Building2, Route, CalendarClock, Clock, MessageSquare, AlertTriangle, XCircle, UserCheck } from 'lucide-react'
 import type { StockControl } from '../types'
 import { STOCK_CONTROL_STATUS_CONFIG, STOCK_CONTROL_TYPE_LABELS } from '../constants'
 import { formatDate, formatDateTime } from '@/shared/lib/utils'
 import { RemitoActions } from './RemitoActions'
+import { useControllerName, type ControllerName } from '../hooks/useControllerName'
+
+const CONTROLLER_FALLBACK: Record<Exclude<ControllerName['status'], 'ok'>, string> = {
+  loading: 'Cargando…',
+  error:   'No disponible',
+  unknown: '—',
+}
 
 type Props = {
   control: StockControl
@@ -15,6 +22,7 @@ export function StockControlDetail({ control, onClose, canPrintRemito }: Props) 
   const statusCfg = STOCK_CONTROL_STATUS_CONFIG[control.status] ?? { label: control.status, cls: 'text-zinc-600 bg-zinc-100 border-zinc-200' }
   const isEntry   = control.type === 'ENTRY'
   const isExit    = !isEntry
+  const controller = useControllerName(control.controllerId)
 
   const totalUnits = control.items.reduce((sum, i) => sum + i.totalQuantity, 0)
   const differencesCount = control.items.filter((i) => (i.differenceQuantity ?? 0) !== 0).length
@@ -108,6 +116,17 @@ export function StockControlDetail({ control, onClose, canPrintRemito }: Props) 
               <div>
                 <p className="text-[10px] uppercase tracking-wide text-zinc-400">Registrado</p>
                 <p className="text-sm font-medium text-zinc-800">{formatDateTime(control.createdAt)}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5 rounded-md border border-zinc-100 bg-zinc-50/60 px-3 py-2.5">
+              <UserCheck size={14} className="mt-0.5 shrink-0 text-zinc-400" />
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-zinc-400">Controlado por</p>
+                {controller.status === 'ok' ? (
+                  <p className="text-sm font-medium text-zinc-800">{controller.name}</p>
+                ) : (
+                  <p className="text-sm font-medium text-zinc-400">{CONTROLLER_FALLBACK[controller.status]}</p>
+                )}
               </div>
             </div>
             <div className="flex items-start gap-2.5 rounded-md border border-zinc-100 bg-zinc-50/60 px-3 py-2.5">
