@@ -17,6 +17,9 @@ COPY . .
 # Empty is fine: the truck map degrades to a "open in Google Maps" link.
 ARG VITE_GOOGLE_MAPS_API_KEY=""
 ENV VITE_GOOGLE_MAPS_API_KEY=$VITE_GOOGLE_MAPS_API_KEY
+# Build-time switch for the admin-only assistant chat.
+ARG VITE_ASSISTANT_ENABLED="false"
+ENV VITE_ASSISTANT_ENABLED=$VITE_ASSISTANT_ENABLED
 RUN npm run build
 
 # ---- runtime ----

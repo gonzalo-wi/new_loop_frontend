@@ -5,6 +5,8 @@ services:
       args:
         # Baked into the bundle at build time; rebuild to change it.
         VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
+        # Shows the admin-only assistant chat; keep false until the assistant host is deployed.
+        VITE_ASSISTANT_ENABLED: ${VITE_ASSISTANT_ENABLED:-false}
     image: loop-front:latest
     ports:
       - "8080:80"
@@ -13,4 +15,6 @@ services:
       BACKEND_URL: ${BACKEND_URL:-http://192.168.0.42:8095}
       # Upper bound for the APK upload; nginx 413s anything bigger.
       MAX_UPLOAD_SIZE: ${MAX_UPLOAD_SIZE:-256m}
+      # Assistant host behind /assistant; the port is set by the assistant deploy.
+      ASSISTANT_URL: ${ASSISTANT_URL:-http://192.168.0.42:8096}
     restart: unless-stopped

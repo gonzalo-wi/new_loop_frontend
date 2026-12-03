@@ -21,6 +21,12 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
+      // The assistant host (assistant-platform) runs on :8080 locally; the /assistant prefix is stripped.
+      '/assistant': {
+        target: process.env.ASSISTANT_PROXY_TARGET ?? 'http://localhost:8080',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/assistant/, ''),
+      },
     },
   },
 })
