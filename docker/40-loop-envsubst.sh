@@ -13,8 +13,14 @@ export BACKEND_URL
 MAX_UPLOAD_SIZE="${MAX_UPLOAD_SIZE:-256m}"
 export MAX_UPLOAD_SIZE
 
-envsubst '${BACKEND_URL} ${MAX_UPLOAD_SIZE}' \
+# Assistant host for /assistant. Defaulted so a deploy without the assistant still starts; the
+# panel only shows the chat when the bundle was built with VITE_ASSISTANT_ENABLED=true.
+ASSISTANT_URL="${ASSISTANT_URL:-http://192.168.0.42:8096}"
+ASSISTANT_URL="${ASSISTANT_URL%/}"
+export ASSISTANT_URL
+
+envsubst '${BACKEND_URL} ${MAX_UPLOAD_SIZE} ${ASSISTANT_URL}' \
   < /etc/nginx/loop-templates/default.conf.template \
   > /etc/nginx/conf.d/default.conf
 
-echo "[loop] proxying /api -> ${BACKEND_URL} (max upload ${MAX_UPLOAD_SIZE})"
+echo "[loop] proxying /api -> ${BACKEND_URL} (max upload ${MAX_UPLOAD_SIZE}), /assistant -> ${ASSISTANT_URL}"
