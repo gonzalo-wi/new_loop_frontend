@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Clock } from 'lucide-react'
-import { ExportCsvButton, Panel } from '@/shared/components/ui'
+import { ExportButton, Panel } from '@/shared/components/ui'
 import type { CsvRange } from '@/shared/lib/csv'
 import { pad2 } from '@/shared/lib/time'
 import { monthOf } from '../lib/arrivals'
@@ -56,7 +56,7 @@ export function ArrivalsByHourChart({ hours, singleDay, range, branchId }: Props
           : 'Según la hora del control de entrada, sumando todo el período. Elegí un solo día para ver qué repartos fueron.'
       }
       icon={Clock}
-      actions={<ExportCsvButton slug="repartos-llegadas-por-hora" range={range} rows={total === 0 ? [] : hours} columns={HOUR_COLUMNS} />}
+      actions={<ExportButton slug="repartos-llegadas-por-hora" range={range} rows={total === 0 ? [] : hours} columns={HOUR_COLUMNS} />}
     >
       {/* The wrapper stays mounted, empty or not, so its width is always measured. */}
       <div ref={wrapRef} className={total === 0 ? undefined : 'px-5 py-4'}>

@@ -1,5 +1,5 @@
 import { CalendarDays } from 'lucide-react'
-import { ExportCsvButton, Panel } from '@/shared/components/ui'
+import { ExportButton, Panel } from '@/shared/components/ui'
 import type { CsvRange } from '@/shared/lib/csv'
 import { DailyBarsChart, type BarSeries } from '@/features/performance/components/DailyBarsChart'
 import { dayArrivalColumns } from '../lib/exportColumns'
@@ -30,7 +30,7 @@ export function ArrivalsByDayChart({ days, range }: Props) {
       description="Repartos que volvieron (tienen control de entrada), por sucursal."
       icon={CalendarDays}
       actions={
-        <ExportCsvButton slug="repartos-por-dia" range={range} rows={total === 0 ? [] : days} columns={dayArrivalColumns(days)} />
+        <ExportButton slug="repartos-por-dia" range={range} rows={total === 0 ? [] : days} columns={dayArrivalColumns(days)} />
       }
     >
       {total === 0 ? (

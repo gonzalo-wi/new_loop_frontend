@@ -1,4 +1,4 @@
-import { ExportCsvButton } from '@/shared/components/ui'
+import { ExportButton } from '@/shared/components/ui'
 import type { CsvRange } from '@/shared/lib/csv'
 import { formatCount } from '@/features/performance/lib/format'
 import { DETAIL_COLUMNS, sortDetailRows } from '../lib/exportColumns'
@@ -20,7 +20,7 @@ export function BalanceSummary({ headline, rows, range }: Props) {
         <h2 className="max-w-[28ch] text-lg font-semibold leading-snug tracking-tight text-zinc-900">
           {balanceSentence(headline)}
         </h2>
-        <ExportCsvButton
+        <ExportButton
           slug="carga-vs-descarga-detalle"
           range={range}
           rows={sortDetailRows(rows)}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, ClipboardCheck, Droplets, Gauge, MessageSquareWarning, Truck } from 'lucide-react'
 import {
   ErrorState,
-  ExportCsvButton,
+  ExportButton,
   LoadingState,
   MetricBlock,
   PageHeader,
@@ -119,7 +119,7 @@ export function PerformancePage() {
                 title="Motivos más frecuentes"
                 description="De rechazos (chofer) y correcciones (supervisor), por quién los escribió."
                 icon={MessageSquareWarning}
-                actions={<ExportCsvButton slug="desempeno-motivos" range={f.filters} rows={summary.topReasons} columns={REASON_COLUMNS} />}
+                actions={<ExportButton slug="desempeno-motivos" range={f.filters} rows={summary.topReasons} columns={REASON_COLUMNS} />}
               >
                 <ReasonList reasons={summary.topReasons} showAuthor emptyText="No hubo rechazos ni correcciones en el período." />
               </Panel>

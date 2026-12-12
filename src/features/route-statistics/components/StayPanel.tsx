@@ -1,5 +1,5 @@
 import { Clock3 } from 'lucide-react'
-import { ExportCsvButton, Panel } from '@/shared/components/ui'
+import { ExportButton, Panel } from '@/shared/components/ui'
 import type { CsvRange } from '@/shared/lib/csv'
 import { formatCount } from '@/features/performance/lib/format'
 import { formatDuration } from '../lib/duration'
@@ -19,9 +19,9 @@ export function StayPanel({ byBranch, byRoute, range }: Props) {
       icon={Clock3}
       actions={
         <>
-          <ExportCsvButton slug="repartos-tiempo-adentro-por-sucursal" range={range} rows={byBranch} columns={STAY_BRANCH_COLUMNS} label="CSV por sucursal" />
+          <ExportButton slug="repartos-tiempo-adentro-por-sucursal" range={range} rows={byBranch} columns={STAY_BRANCH_COLUMNS} label="Exportar por sucursal" />
           {/* Every route, not only the ones listed below. */}
-          <ExportCsvButton slug="repartos-tiempo-adentro-por-reparto" range={range} rows={byRoute} columns={STAY_ROUTE_COLUMNS} label="CSV por reparto" />
+          <ExportButton slug="repartos-tiempo-adentro-por-reparto" range={range} rows={byRoute} columns={STAY_ROUTE_COLUMNS} label="Exportar por reparto" />
         </>
       }
     >

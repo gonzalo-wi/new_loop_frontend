@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Timer } from 'lucide-react'
-import { DataTable, ExportCsvButton, Panel } from '@/shared/components/ui'
+import { DataTable, ExportButton, Panel } from '@/shared/components/ui'
 import type { TableColumn } from '@/shared/types'
 import type { CsvColumn } from '@/shared/lib/csv'
 import type { DateRange } from '../lib/dateRange'
@@ -87,7 +87,7 @@ export function DispensersTable({ users, range, selectedUserId, onSelect }: Prop
       title="Carga de dispensers"
       description="Duración desde el primer serial escaneado hasta registrar. El tiempo entre camiones no cuenta las pausas de una hora o más. Tocá un controlador para ver su detalle."
       icon={Timer}
-      actions={<ExportCsvButton slug="desempeno-dispensers" range={range} rows={rows} columns={CSV_COLUMNS} />}
+      actions={<ExportButton slug="desempeno-dispensers" range={range} rows={rows} columns={CSV_COLUMNS} />}
     >
       <DataTable
         columns={COLUMNS}

@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, Truck } from 'lucide-react'
-import { ExportCsvButton, Panel } from '@/shared/components/ui'
+import { ExportButton, Panel } from '@/shared/components/ui'
 import type { CsvRange } from '@/shared/lib/csv'
 import { cn } from '@/shared/lib/utils'
 import type { TableSort } from '@/shared/types'
@@ -59,7 +59,7 @@ export function RoutesBalanceTable({ routes, rows, range }: Props) {
       title="Sobrante por reparto"
       description="Tocá un reparto para ver qué productos le vuelven y en qué viajes."
       icon={Truck}
-      actions={<ExportCsvButton slug="carga-vs-descarga-repartos" range={range} rows={sorted} columns={ROUTE_COLUMNS} />}
+      actions={<ExportButton slug="carga-vs-descarga-repartos" range={range} rows={sorted} columns={ROUTE_COLUMNS} />}
     >
       <p className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-zinc-100 px-5 py-2 text-xs text-zinc-500">
         <span className="inline-flex items-center gap-1.5">

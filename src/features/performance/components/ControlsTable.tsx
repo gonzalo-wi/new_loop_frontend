@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { ClipboardCheck } from 'lucide-react'
-import { DataTable, ExportCsvButton, Panel } from '@/shared/components/ui'
+import { DataTable, ExportButton, Panel } from '@/shared/components/ui'
 import type { TableColumn } from '@/shared/types'
 import type { CsvColumn } from '@/shared/lib/csv'
 import type { DateRange } from '../lib/dateRange'
@@ -87,7 +87,7 @@ export function ControlsTable({ users, range, selectedUserId, onSelect }: Props)
       title="Controles de stock"
       description="Un control está mal hecho si el chofer lo rechazó, se editó después de enviarlo o un supervisor lo corrigió. Tocá un controlador para ver su detalle."
       icon={ClipboardCheck}
-      actions={<ExportCsvButton slug="desempeno-controles" range={range} rows={rows} columns={CSV_COLUMNS} />}
+      actions={<ExportButton slug="desempeno-controles" range={range} rows={rows} columns={CSV_COLUMNS} />}
     >
       <DataTable
         columns={COLUMNS}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { AlertTriangle, ChevronLeft, ChevronRight, Download, Loader2 } from 'lucide-react'
+import { ExportMenu } from '@/shared/components/ui'
 import { toIsoDay } from '@/features/performance/lib/dateRange'
 import { arrivalsExportErrorMessage, useArrivalsExport } from '../hooks/useArrivalsExport'
 import { LATE_AFTER, monthLabel, monthOf, monthPhrase, shiftMonth } from '../lib/arrivals'
@@ -36,7 +37,7 @@ export function MonthlyArrivalsExport({ initialMonth, branchId }: Props) {
         <div className="min-w-0 flex-1 basis-56">
           <p className="text-sm font-medium text-zinc-900">Llegadas de todo un mes</p>
           <p className="text-xs text-zinc-500">
-            Un CSV con un renglón por reparto y día, el rango horario y quién llegó después de las {formatClock(LATE_AFTER)}.
+            Un archivo (CSV o Excel) con un renglón por reparto y día, el rango horario y quién llegó después de las {formatClock(LATE_AFTER)}.
             {branchId && ' Solo de la sucursal elegida arriba.'}
           </p>
         </div>
@@ -62,15 +63,14 @@ export function MonthlyArrivalsExport({ initialMonth, branchId }: Props) {
             </button>
           </div>
 
-          <button
-            type="button"
-            disabled={exportMonth.isPending}
-            onClick={() => exportMonth.mutate(month)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-zinc-900 px-3 text-xs font-medium text-white transition-colors hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 disabled:opacity-60"
+          <ExportMenu
+            busy={exportMonth.isPending}
+            onSelect={(format) => exportMonth.mutate({ month, format })}
+            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-zinc-900 px-3 text-xs font-medium text-white transition-colors hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 aria-disabled:cursor-default aria-disabled:opacity-60 aria-disabled:hover:bg-zinc-900"
           >
             {exportMonth.isPending ? <Loader2 size={13} className="animate-spin" aria-hidden /> : <Download size={13} aria-hidden />}
             {exportMonth.isPending ? 'Preparando…' : 'Exportar llegadas'}
-          </button>
+          </ExportMenu>
         </div>
       </div>
 
