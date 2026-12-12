@@ -353,16 +353,23 @@ siempre en **0** (incluso al editar salidas viejas que tuvieran valores, se norm
 **entradas** se muestran las tres columnas + "Diferencia". El PDF del remito lo genera el
 backend, así que si ahí también sobran esas columnas, se pide del lado del backend.
 
-### 11.6. Estadísticas: exportar a CSV, llegadas del mes y "Carga vs descarga"
+### 11.6. Estadísticas: exportar a CSV o Excel, llegadas del mes y "Carga vs descarga"
 
-- **Exportar CSV.** Todos los paneles con tabla o serie de las páginas de Estadísticas tienen
-  "Exportar CSV". El formato vive en `shared/lib/csv.ts` (`;` como separador, BOM UTF-8, CRLF, coma
-  decimal, celdas que empiezan con `= + - @`, tab o retorno de carro neutralizadas) y abre directo en Excel; por eso no hay
-  XLS ni librería de planillas. El botón es `ExportCsvButton` (`shared/components/ui`). Las columnas
-  de cada panel están en `features/<módulo>/lib/exportColumns.ts`, con tests. Nombre del archivo:
-  `<página>-<panel>-<desde>-a-<hasta>.csv`.
+- **Exportar (CSV o Excel).** Todos los paneles con tabla o serie de las páginas de Estadísticas tienen
+  un botón "Exportar" que pregunta el formato: "CSV" o "Excel (.xlsx)". El botón es `ExportButton`
+  (`shared/components/ui`) sobre `ExportMenu` (la lógica de apertura y teclado está en
+  `shared/hooks/useMenu.ts`); `shared/lib/exportRows.ts` arma el archivo y lo baja. El CSV vive en
+  `shared/lib/csv.ts` (`;` como separador, BOM UTF-8, CRLF, coma decimal, celdas que empiezan con
+  `= + - @`, tab o retorno de carro neutralizadas) y abre directo en Excel. El Excel es un `.xlsx` real
+  generado sin dependencias (`shared/lib/xlsx.ts` + `zip.ts`, zip sin compresión): los números van como
+  numéricos (se pueden sumar), el texto como texto (nunca se evalúa como fórmula, por eso no lleva el
+  apóstrofo del CSV), encabezado en negrita y fijo, anchos según el contenido y la hoja se llama como el
+  `slug` (máx. 31 caracteres). Las fechas salen igual que en el CSV (`dd/MM/yyyy` como texto, no como
+  fecha de Excel). No se genera el `.xls` viejo. Las columnas de cada panel están en
+  `features/<módulo>/lib/exportColumns.ts`, con tests, y sirven para los dos formatos. Nombre del
+  archivo: `<página>-<panel>-<desde>-a-<hasta>.csv` o `.xlsx`.
 - **Llegadas del mes** (Estadísticas → Repartos, panel "Repartos que entran por hora"). No se muestra
-  en pantalla, solo se exporta (acordado con planta): se elige un mes y baja un CSV ordenado por día y
+  en pantalla, solo se exporta (acordado con planta): se elige un mes y el formato (CSV o Excel) y baja un archivo ordenado por día y
   reparto con la hora de llegada **con segundos** (`HH:mm:ss`), el rango horario y la columna
   "Después de las 19:00" (el encabezado sale de `LATE_AFTER`). El umbral es `LATE_AFTER` en
   `route-statistics/lib/arrivals.ts`: 19:00:00 exacto **no** es tarde, 19:00:01 sí; la decisión se
