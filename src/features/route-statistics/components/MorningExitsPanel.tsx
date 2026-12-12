@@ -1,7 +1,7 @@
 import { format, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { Sunrise } from 'lucide-react'
-import { ExportCsvButton, Panel } from '@/shared/components/ui'
+import { ExportButton, Panel } from '@/shared/components/ui'
 import type { CsvRange } from '@/shared/lib/csv'
 import { MORNING_DAY_COLUMNS, MORNING_ROUTE_COLUMNS } from '../lib/exportColumns'
 import type { DailyExits, RouteCount } from '../types'
@@ -21,9 +21,9 @@ export function MorningExitsPanel({ days, byRoute, range }: Props) {
       icon={Sunrise}
       actions={
         <>
-          <ExportCsvButton slug="repartos-salidas-a-la-manana-por-dia" range={range} rows={withMorning} columns={MORNING_DAY_COLUMNS} label="CSV por día" />
+          <ExportButton slug="repartos-salidas-a-la-manana-por-dia" range={range} rows={withMorning} columns={MORNING_DAY_COLUMNS} label="Exportar por día" />
           {/* Every route, not only the ones listed below. */}
-          <ExportCsvButton slug="repartos-salidas-a-la-manana-por-reparto" range={range} rows={byRoute} columns={MORNING_ROUTE_COLUMNS} label="CSV por reparto" />
+          <ExportButton slug="repartos-salidas-a-la-manana-por-reparto" range={range} rows={byRoute} columns={MORNING_ROUTE_COLUMNS} label="Exportar por reparto" />
         </>
       }
     >

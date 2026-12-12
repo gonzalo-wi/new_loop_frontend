@@ -6,7 +6,7 @@ import {
   DataTable,
   DatePicker,
   ErrorState,
-  ExportCsvButton,
+  ExportButton,
   LoadingState,
   MetricBlock,
   PageHeader,
@@ -176,7 +176,7 @@ export function DispenserStatisticsPage() {
                   <span className="flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-sm" style={{ background: WITHDRAW_COLOR }} /> Retirados
                   </span>
-                  <ExportCsvButton slug="dispensers-instalaciones-y-retiros-por-dia" range={range}
+                  <ExportButton slug="dispensers-instalaciones-y-retiros-por-dia" range={range}
                                    rows={hasActivity ? stats.daily : []} columns={DAILY_COLUMNS} />
                 </div>
               }
@@ -192,7 +192,7 @@ export function DispenserStatisticsPage() {
               description="Movimientos registrados — sirve para dimensionar personal en planta"
               icon={BarChart3}
               actions={
-                <ExportCsvButton slug="dispensers-actividad-por-dia-y-hora" range={range}
+                <ExportButton slug="dispensers-actividad-por-dia-y-hora" range={range}
                                  rows={heatmapRows(stats.heatmap)} columns={HEATMAP_COLUMNS} />
               }
             >
@@ -206,7 +206,7 @@ export function DispenserStatisticsPage() {
               title="Productividad por usuario"
               description="Quién registró cada movimiento · Ritmo = minutos medianos entre un movimiento y el siguiente (sin contar pausas de más de 1 h)"
               icon={Users}
-              actions={<ExportCsvButton slug="dispensers-productividad-por-usuario" range={range} rows={stats.users} columns={USER_COLUMNS} />}
+              actions={<ExportButton slug="dispensers-productividad-por-usuario" range={range} rows={stats.users} columns={USER_COLUMNS} />}
             >
               <UserProductivityTable rows={stats.users} />
             </Panel>
@@ -215,7 +215,7 @@ export function DispenserStatisticsPage() {
               title="Por técnico"
               description="Dispensers instalados y retirados por el técnico del reparto"
               icon={Truck}
-              actions={<ExportCsvButton slug="dispensers-por-tecnico" range={range} rows={stats.technicians} columns={TECHNICIAN_COLUMNS} />}
+              actions={<ExportButton slug="dispensers-por-tecnico" range={range} rows={stats.technicians} columns={TECHNICIAN_COLUMNS} />}
             >
               <DataTable
                 columns={technicianColumns}

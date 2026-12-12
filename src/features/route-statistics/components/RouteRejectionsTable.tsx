@@ -1,5 +1,5 @@
 import { MessageSquareWarning } from 'lucide-react'
-import { ExportCsvButton, Panel } from '@/shared/components/ui'
+import { ExportButton, Panel } from '@/shared/components/ui'
 import type { CsvRange } from '@/shared/lib/csv'
 import { formatRate } from '../lib/duration'
 import { REJECTION_COLUMNS, UNKNOWN_ROUTE } from '../lib/exportColumns'
@@ -14,7 +14,7 @@ export function RouteRejectionsTable({ rows, range }: Props) {
       title="Rechazos por reparto"
       description="Veces que el chofer rechazó el control de entrada. El % es sobre las entradas del reparto en el período."
       icon={MessageSquareWarning}
-      actions={<ExportCsvButton slug="repartos-rechazos" range={range} rows={rows} columns={REJECTION_COLUMNS} />}
+      actions={<ExportButton slug="repartos-rechazos" range={range} rows={rows} columns={REJECTION_COLUMNS} />}
     >
       {rows.length === 0 ? (
         <p className="px-5 py-8 text-center text-sm text-zinc-500">Ningún chofer rechazó controles en el período.</p>

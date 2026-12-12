@@ -1,5 +1,5 @@
 import { Package } from 'lucide-react'
-import { DataTable, ExportCsvButton, Panel } from '@/shared/components/ui'
+import { DataTable, ExportButton, Panel } from '@/shared/components/ui'
 import type { CsvRange } from '@/shared/lib/csv'
 import type { TableColumn } from '@/shared/types'
 import { formatCount } from '@/features/performance/lib/format'
@@ -49,7 +49,7 @@ export function ProductsBalanceTable({ products, range }: Props) {
       title="Sobrante por producto"
       description="Qué producto vuelve lleno más seguido, sumando todos los repartos."
       icon={Package}
-      actions={<ExportCsvButton slug="carga-vs-descarga-productos" range={range} rows={rows} columns={PRODUCT_COLUMNS} />}
+      actions={<ExportButton slug="carga-vs-descarga-productos" range={range} rows={rows} columns={PRODUCT_COLUMNS} />}
     >
       <DataTable columns={columns} data={rows} sort={sort} onSortChange={onSortChange} getRowKey={(p) => p.productCode} />
     </Panel>

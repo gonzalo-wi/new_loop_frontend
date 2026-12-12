@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CheckCircle2, AlertTriangle, XCircle, Ban, UserX } from 'lucide-react'
-import { DataTable, ExportCsvButton, Panel } from '@/shared/components/ui'
+import { DataTable, ExportButton, Panel } from '@/shared/components/ui'
 import type { CsvRange } from '@/shared/lib/csv'
 import type { TableColumn } from '@/shared/types'
 import { cn, formatDateTime } from '@/shared/lib/utils'
@@ -96,7 +96,7 @@ export function IntegrationQualityPanel({ quality, range }: Props) {
       description="Movimientos que no llegaron bien a Aguas u Odoo y requieren corrección"
       icon={AlertTriangle}
       // Every movement with problems, not only the ones on screen.
-      actions={<ExportCsvButton slug="dispensers-calidad-de-integracion" range={range} rows={quality.issues} columns={ISSUE_COLUMNS} />}
+      actions={<ExportButton slug="dispensers-calidad-de-integracion" range={range} rows={quality.issues} columns={ISSUE_COLUMNS} />}
     >
       <div className="grid grid-cols-2 divide-x divide-y divide-zinc-100 border-b border-zinc-100 lg:grid-cols-5 lg:divide-y-0">
         <QualityTile icon={CheckCircle2} label="Enviados a Aguas" value={quality.sentToAguas} total={total} tone="good" />

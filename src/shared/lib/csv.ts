@@ -12,6 +12,7 @@ const LINE = '\r\n'
 const NEEDS_QUOTES = /[;"\r\n]/
 // A cell starting with one of these is run as a formula by Excel (tab and carriage return too: OWASP).
 const FORMULA_START = /^[=+\-@\t\r]/
+export const CSV_MIME = 'text/csv;charset=utf-8'
 const REVOKE_AFTER_MS = 10_000
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/
 
@@ -46,9 +47,9 @@ export function csvDecimal(value: number | null): number | null {
   return value === null ? null : Math.round(value * 10) / 10
 }
 
-/** Hands the text to the browser as a file download. */
-export function downloadCsv(text: string, fileName: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }))
+/** Hands the content to the browser as a file download. */
+export function downloadFile(content: BlobPart, fileName: string, mimeType: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type: mimeType }))
   const link = document.createElement('a')
   link.href = url
   link.download = fileName
