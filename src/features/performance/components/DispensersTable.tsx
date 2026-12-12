@@ -1,15 +1,14 @@
 import { useMemo } from 'react'
 import { Timer } from 'lucide-react'
-import { DataTable, Panel } from '@/shared/components/ui'
+import { DataTable, ExportCsvButton, Panel } from '@/shared/components/ui'
 import type { TableColumn } from '@/shared/types'
-import type { CsvColumn } from '../lib/csv'
+import type { CsvColumn } from '@/shared/lib/csv'
 import type { DateRange } from '../lib/dateRange'
 import { formatCount, formatMinutes } from '../lib/format'
 import type { SortValue } from '../lib/sortRows'
 import { hasDispenserActivity, userLabel } from '../lib/summary'
 import { useSortedRows } from '../hooks/useSortedRows'
 import type { UserPerformance } from '../types'
-import { ExportCsvButton } from './ExportCsvButton'
 import { UserCell } from './UserCell'
 
 type Props = {
@@ -88,7 +87,7 @@ export function DispensersTable({ users, range, selectedUserId, onSelect }: Prop
       title="Carga de dispensers"
       description="Duración desde el primer serial escaneado hasta registrar. El tiempo entre camiones no cuenta las pausas de una hora o más. Tocá un controlador para ver su detalle."
       icon={Timer}
-      actions={<ExportCsvButton table="dispensers" range={range} rows={rows} columns={CSV_COLUMNS} />}
+      actions={<ExportCsvButton slug="desempeno-dispensers" range={range} rows={rows} columns={CSV_COLUMNS} />}
     >
       <DataTable
         columns={COLUMNS}

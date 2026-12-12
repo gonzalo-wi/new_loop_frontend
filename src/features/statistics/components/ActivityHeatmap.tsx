@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { cn } from '@/shared/lib/utils'
+import { WEEKDAY_NAMES } from '../lib/exportColumns'
 import type { DispenserHeatCell } from '../types'
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
-const WEEKDAYS_LONG = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 
 // Sequential single-hue ramp, light → dark; empty cells stay neutral.
 const STEPS = ['bg-blue-100', 'bg-blue-200', 'bg-blue-400', 'bg-blue-600', 'bg-blue-800']
@@ -64,13 +64,13 @@ export function ActivityHeatmap({ cells }: Props) {
           {hover ? (
             <>
               <span className="font-medium text-zinc-900">
-                {WEEKDAYS_LONG[hover.weekday]} {hover.hour}:00–{hover.hour + 1}:00
+                {WEEKDAY_NAMES[hover.weekday]} {hover.hour}:00–{hover.hour + 1}:00
               </span>{' '}
               · {hover.movements} movimiento{hover.movements !== 1 ? 's' : ''}
             </>
           ) : peak ? (
             <>
-              Pico: <span className="font-medium text-zinc-900">{WEEKDAYS_LONG[peak.weekday]} {peak.hour}:00</span> con{' '}
+              Pico: <span className="font-medium text-zinc-900">{WEEKDAY_NAMES[peak.weekday]} {peak.hour}:00</span> con{' '}
               {peak.movements} movimientos
             </>
           ) : (

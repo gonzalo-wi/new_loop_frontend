@@ -1,0 +1,49 @@
+import { csvDay, csvDecimal, type CsvColumn } from '@/shared/lib/csv'
+import { compareRouteCodes } from '@/shared/lib/routeCode'
+import type { LoadBalanceRow } from '../types'
+import type { ProductBalance, RouteBalance } from './loadBalance'
+
+const PERCENT = 100
+
+const percent = (rate: number | null) => csvDecimal(rate === null ? null : rate * PERCENT)
+
+export const ROUTE_COLUMNS: CsvColumn<RouteBalance>[] = [
+  { header: 'Reparto', exportValue: (r) => r.routeCode },
+  { header: 'Sucursal', exportValue: (r) => r.branchName },
+  { header: 'Viajes', exportValue: (r) => r.trips },
+  { header: 'Unidades cargadas', exportValue: (r) => r.loaded },
+  { header: 'Volvieron llenas', exportValue: (r) => r.returnedFull },
+  { header: 'Sobrante %', exportValue: (r) => percent(r.surplusRate) },
+  { header: 'Sobrante promedio por viaje', exportValue: (r) => csvDecimal(r.avgSurplusPerTrip) },
+]
+
+export const PRODUCT_COLUMNS: CsvColumn<ProductBalance>[] = [
+  { header: 'Código', exportValue: (p) => p.productCode },
+  { header: 'Producto', exportValue: (p) => p.productName },
+  { header: 'Repartos', exportValue: (p) => p.routes },
+  { header: 'Unidades cargadas', exportValue: (p) => p.loaded },
+  { header: 'Volvieron llenas', exportValue: (p) => p.returnedFull },
+  { header: 'Sobrante %', exportValue: (p) => percent(p.surplusRate) },
+]
+
+/** The rows as the backend sends them, for whoever wants to work the numbers in Excel. */
+export const DETAIL_COLUMNS: CsvColumn<LoadBalanceRow>[] = [
+  { header: 'Fecha', exportValue: (r) => csvDay(r.date) },
+  { header: 'Reparto', exportValue: (r) => r.routeCode },
+  { header: 'Sucursal', exportValue: (r) => r.branchName },
+  { header: 'Código de producto', exportValue: (r) => r.productCode },
+  { header: 'Producto', exportValue: (r) => r.productName },
+  { header: 'Cargado', exportValue: (r) => r.loaded },
+  { header: 'Volvió lleno', exportValue: (r) => r.returnedFull },
+  { header: 'Diferencia', exportValue: (r) => r.loaded - r.returnedFull },
+]
+
+export function sortDetailRows(rows: LoadBalanceRow[]): LoadBalanceRow[] {
+  return [...rows].sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) ||
+      compareRouteCodes(a.routeCode, b.routeCode) ||
+      a.branchName.localeCompare(b.branchName, 'es') ||
+      a.productName.localeCompare(b.productName, 'es')
+  )
+}

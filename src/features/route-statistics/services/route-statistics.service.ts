@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios'
 import { api } from '@/shared/lib/api'
-import type { RouteStatistics, RouteStatisticsFilters } from '../types'
+import type { RouteArrivals, RouteStatistics, RouteStatisticsFilters } from '../types'
 
 type ApiResponse<T> = { data: T; message: string }
 
@@ -30,6 +30,18 @@ function toRequestError(error: unknown): unknown {
 export async function fetchRouteStatistics(filters: RouteStatisticsFilters): Promise<RouteStatistics> {
   try {
     const res = await api.get<ApiResponse<RouteStatistics>>('/performance/routes', {
+      params: { from: filters.from, to: filters.to, branchId: filters.branchId || undefined },
+    })
+    return res.data.data
+  } catch (error) {
+    throw toRequestError(error)
+  }
+}
+
+/** Every entry control of the range, one per route and day, already ordered by day and route. */
+export async function fetchRouteArrivals(filters: RouteStatisticsFilters): Promise<RouteArrivals> {
+  try {
+    const res = await api.get<ApiResponse<RouteArrivals>>('/performance/routes/arrivals', {
       params: { from: filters.from, to: filters.to, branchId: filters.branchId || undefined },
     })
     return res.data.data

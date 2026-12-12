@@ -21,6 +21,7 @@ import { HolidaysPage } from '@/features/holidays/pages/HolidaysPage'
 import { DispenserStatisticsPage } from '@/features/statistics/pages/DispenserStatisticsPage'
 import { PerformancePage } from '@/features/performance/pages/PerformancePage'
 import { RouteStatisticsPage } from '@/features/route-statistics/pages/RouteStatisticsPage'
+import { LoadBalancePage } from '@/features/load-balance/pages/LoadBalancePage'
 import { ROUTES } from '@/shared/constants'
 
 export const router = createBrowserRouter([
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
       { path: 'statistics/dispensers', element: <DispenserStatisticsPage /> },
       { path: 'statistics/performance', element: <PerformancePage /> },
       { path: 'statistics/routes', element: <RouteStatisticsPage /> },
+      { path: 'statistics/load-balance', element: <LoadBalancePage /> },
     ],
   },
   {

@@ -28,6 +28,7 @@ export const ROUTES = {
   STATISTICS_DISPENSERS: '/statistics/dispensers',
   STATISTICS_PERFORMANCE: '/statistics/performance',
   STATISTICS_ROUTES: '/statistics/routes',
+  STATISTICS_LOAD_BALANCE: '/statistics/load-balance',
 } as const
 
 export const ROLE_LABELS: Record<UserRole, string> = {

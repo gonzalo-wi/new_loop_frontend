@@ -25,6 +25,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/statistics/dispensers': 'Estadísticas · Dispensers',
   '/statistics/performance': 'Estadísticas · Desempeño',
   '/statistics/routes': 'Estadísticas · Repartos',
+  '/statistics/load-balance': 'Estadísticas · Carga vs descarga',
   '/statistics':    'Estadísticas',
 }
 

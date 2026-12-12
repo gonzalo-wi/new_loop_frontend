@@ -1,9 +1,8 @@
-import { useEffect } from 'react'
 import { Clock3, MessageSquareWarning, Sunrise, Truck } from 'lucide-react'
-import { Combobox, DatePicker, ErrorState, LoadingState, MetricBlock, PageHeader, Panel } from '@/shared/components/ui'
+import { ErrorState, LoadingState, MetricBlock, PageHeader, Panel } from '@/shared/components/ui'
 import { cn } from '@/shared/lib/utils'
-import { useBranchOptions, usePerformanceFilters } from '@/features/performance/hooks/usePerformance'
-import { currentWeek } from '@/features/performance/lib/dateRange'
+import { StatisticsFilters } from '@/features/performance/components/StatisticsFilters'
+import { usePerformanceFilters } from '@/features/performance/hooks/usePerformance'
 import { formatCount } from '@/features/performance/lib/format'
 import { routeStatisticsErrorMessage, useRouteStatistics } from '../hooks/useRouteStatistics'
 import { formatDuration } from '../lib/duration'
@@ -13,27 +12,12 @@ import { ArrivalsByDayChart } from '../components/ArrivalsByDayChart'
 import { MorningExitsPanel } from '../components/MorningExitsPanel'
 import { RouteRejectionsTable } from '../components/RouteRejectionsTable'
 
-const ALL_BRANCHES = ''
-
 export function RouteStatisticsPage() {
   // Same filters as the performance page: range and branch live in the address.
   const f = usePerformanceFilters()
-  const branches = useBranchOptions(f.isAdmin)
   const { data, isLoading, isError, error, refetch, isFetching } = useRouteStatistics(f.filters, !f.error)
 
-  // A branch in the address that does not exist is dropped.
-  const { branchId, setBranchId } = f
-  useEffect(() => {
-    if (branches.data && branchId && !branches.data.some((b) => b.id === branchId)) setBranchId(ALL_BRANCHES)
-  }, [branches.data, branchId, setBranchId])
-
-  const week = currentWeek(new Date())
-  const isThisWeek = f.filters.from === week.from && f.filters.to === week.to
   const singleDay = f.filters.from === f.filters.to
-  const branchOptions = [
-    { value: ALL_BRANCHES, label: 'Todas las sucursales' },
-    ...(branches.data ?? []).map((b) => ({ value: b.id, label: b.name, sublabel: b.code })),
-  ]
 
   const arrivals = data?.arrivalsByDay.reduce((sum, d) => sum + d.total, 0) ?? 0
   const morning = data?.exitsByDay.reduce((sum, d) => sum + d.morning, 0) ?? 0
@@ -53,33 +37,7 @@ export function RouteStatisticsPage() {
         meta="Estadísticas"
         title="Repartos"
         description="Cuánto tarda cada camión adentro de la planta, a qué hora entran, cuántos vuelven por día y quién rechaza los controles."
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={f.resetToThisWeek}
-              className={cn(
-                'rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium shadow-card transition-colors',
-                isThisWeek ? 'text-blue-700' : 'text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900'
-              )}
-            >
-              Esta semana
-            </button>
-            <DatePicker value={f.filters.from} onChange={f.setFrom} placeholder="Desde" className="w-40" />
-            <span className="text-zinc-400">→</span>
-            <DatePicker value={f.filters.to} onChange={f.setTo} placeholder="Hasta" className="w-40" />
-            {f.isAdmin && (
-              <Combobox
-                options={branchOptions}
-                value={f.branchId}
-                onChange={f.setBranchId}
-                placeholder="Todas las sucursales"
-                searchPlaceholder="Buscar sucursal…"
-                className="w-56"
-              />
-            )}
-          </div>
-        }
+        actions={<StatisticsFilters filters={f} />}
       />
 
       <div className="space-y-5 px-6">
@@ -118,15 +76,16 @@ export function RouteStatisticsPage() {
               />
             </div>
 
-            <StayPanel byBranch={data.stayByBranch} byRoute={data.stayByRoute} />
+            <StayPanel byBranch={data.stayByBranch} byRoute={data.stayByRoute} range={f.filters} />
             <div className="grid gap-5 xl:grid-cols-2">
               {/* A new range or branch closes the open hour; a background refetch keeps it. */}
               <ArrivalsByHourChart key={`${f.filters.from}-${f.filters.to}-${f.branchId}`}
-                                   hours={data.arrivalsByHour} singleDay={singleDay} />
-              <ArrivalsByDayChart days={data.arrivalsByDay} />
+                                   hours={data.arrivalsByHour} singleDay={singleDay}
+                                   range={f.filters} branchId={f.filters.branchId} />
+              <ArrivalsByDayChart days={data.arrivalsByDay} range={f.filters} />
             </div>
-            <MorningExitsPanel days={data.exitsByDay} byRoute={data.morningExitsByRoute} />
-            <RouteRejectionsTable rows={data.rejectionsByRoute} />
+            <MorningExitsPanel days={data.exitsByDay} byRoute={data.morningExitsByRoute} range={f.filters} />
+            <RouteRejectionsTable rows={data.rejectionsByRoute} range={f.filters} />
           </div>
         )}
       </div>

@@ -6,6 +6,7 @@ import {
   DataTable,
   DatePicker,
   ErrorState,
+  ExportCsvButton,
   LoadingState,
   MetricBlock,
   PageHeader,
@@ -14,6 +15,7 @@ import {
 import type { TableColumn } from '@/shared/types'
 import { cn } from '@/shared/lib/utils'
 import { MAX_RANGE_DAYS, fetchDispenserStats } from '../services/statistics.service'
+import { DAILY_COLUMNS, HEATMAP_COLUMNS, heatmapRows, TECHNICIAN_COLUMNS, USER_COLUMNS } from '../lib/exportColumns'
 import type { DispenserTechnicianStats } from '../types'
 import { DailyVolumeChart, INSTALL_COLOR, WITHDRAW_COLOR } from '../components/DailyVolumeChart'
 import { ActivityHeatmap } from '../components/ActivityHeatmap'
@@ -74,6 +76,8 @@ export function DispenserStatisticsPage() {
   }
 
   const v = stats?.volume
+  const range = { from, to }
+  const hasActivity = (stats?.quality.activeMovements ?? 0) + (stats?.quality.cancelledMovements ?? 0) > 0
 
   return (
     <div className="pb-8">
@@ -172,6 +176,8 @@ export function DispenserStatisticsPage() {
                   <span className="flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-sm" style={{ background: WITHDRAW_COLOR }} /> Retirados
                   </span>
+                  <ExportCsvButton slug="dispensers-instalaciones-y-retiros-por-dia" range={range}
+                                   rows={hasActivity ? stats.daily : []} columns={DAILY_COLUMNS} />
                 </div>
               }
             >
@@ -185,6 +191,10 @@ export function DispenserStatisticsPage() {
               title="Actividad por día y hora"
               description="Movimientos registrados — sirve para dimensionar personal en planta"
               icon={BarChart3}
+              actions={
+                <ExportCsvButton slug="dispensers-actividad-por-dia-y-hora" range={range}
+                                 rows={heatmapRows(stats.heatmap)} columns={HEATMAP_COLUMNS} />
+              }
             >
               <div className="px-5 py-5">
                 <ActivityHeatmap cells={stats.heatmap} />
@@ -196,6 +206,7 @@ export function DispenserStatisticsPage() {
               title="Productividad por usuario"
               description="Quién registró cada movimiento · Ritmo = minutos medianos entre un movimiento y el siguiente (sin contar pausas de más de 1 h)"
               icon={Users}
+              actions={<ExportCsvButton slug="dispensers-productividad-por-usuario" range={range} rows={stats.users} columns={USER_COLUMNS} />}
             >
               <UserProductivityTable rows={stats.users} />
             </Panel>
@@ -204,6 +215,7 @@ export function DispenserStatisticsPage() {
               title="Por técnico"
               description="Dispensers instalados y retirados por el técnico del reparto"
               icon={Truck}
+              actions={<ExportCsvButton slug="dispensers-por-tecnico" range={range} rows={stats.technicians} columns={TECHNICIAN_COLUMNS} />}
             >
               <DataTable
                 columns={technicianColumns}
@@ -215,7 +227,7 @@ export function DispenserStatisticsPage() {
             </Panel>
 
             {/* ── Integration quality ───────────────────────────────────── */}
-            <IntegrationQualityPanel quality={stats.quality} />
+            <IntegrationQualityPanel quality={stats.quality} range={range} />
           </>
         )}
       </div>
