@@ -1,9 +1,5 @@
+import { REASON_KIND_LABEL } from '../lib/exportColumns'
 import type { ReasonCount } from '../types'
-
-const KIND_LABEL: Record<ReasonCount['kind'], string> = {
-  REJECTION: 'Rechazo',
-  CORRECTION: 'Corrección',
-}
 
 const KIND_CLASS: Record<ReasonCount['kind'], string> = {
   REJECTION: 'bg-red-50 text-red-700',
@@ -26,7 +22,7 @@ export function ReasonList({ reasons, showAuthor = false, emptyText }: Props) {
       {reasons.map((r, i) => (
         <li key={`${r.kind}-${r.userId ?? 'none'}-${i}`} className="flex items-center gap-3 px-5 py-2.5 text-sm">
           <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${KIND_CLASS[r.kind]}`}>
-            {KIND_LABEL[r.kind]}
+            {REASON_KIND_LABEL[r.kind]}
           </span>
           <span className="min-w-0 flex-1 truncate text-zinc-800" title={r.reason}>{r.reason}</span>
           {showAuthor && <span className="shrink-0 text-xs text-zinc-500">{r.username ?? 'Sin usuario'}</span>}

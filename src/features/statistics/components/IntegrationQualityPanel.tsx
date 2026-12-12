@@ -1,22 +1,24 @@
 import { useState } from 'react'
 import { CheckCircle2, AlertTriangle, XCircle, Ban, UserX } from 'lucide-react'
-import { DataTable, Panel } from '@/shared/components/ui'
+import { DataTable, ExportCsvButton, Panel } from '@/shared/components/ui'
+import type { CsvRange } from '@/shared/lib/csv'
 import type { TableColumn } from '@/shared/types'
 import { cn, formatDateTime } from '@/shared/lib/utils'
+import { ISSUE_COLUMNS, ISSUE_KIND_LABEL } from '../lib/exportColumns'
 import type { DispenserIssue, DispenserIssueKind, DispenserQuality } from '../types'
 
-const ISSUE_LABEL: Record<DispenserIssueKind, { label: string; cls: string }> = {
-  skipped:     { label: 'Omitido · no registrado', cls: 'border-amber-200 bg-amber-50 text-amber-700' },
-  aguas_error: { label: 'Error Aguas',            cls: 'border-red-200 bg-red-50 text-red-700' },
-  odoo_error:  { label: 'Error Odoo',             cls: 'border-red-200 bg-red-50 text-red-700' },
-  excluded:    { label: 'Seriales excluidos',     cls: 'border-amber-200 bg-amber-50 text-amber-700' },
+const ISSUE_CLS: Record<DispenserIssueKind, string> = {
+  skipped:     'border-amber-200 bg-amber-50 text-amber-700',
+  aguas_error: 'border-red-200 bg-red-50 text-red-700',
+  odoo_error:  'border-red-200 bg-red-50 text-red-700',
+  excluded:    'border-amber-200 bg-amber-50 text-amber-700',
 }
 
 // Fallback for an issue kind the backend adds before the panel knows it: show it neutral instead of crashing.
 const UNKNOWN_ISSUE_CLS = 'border-zinc-200 bg-zinc-50 text-zinc-600'
 
 function issueLabel(kind: DispenserIssueKind) {
-  return ISSUE_LABEL[kind] ?? { label: kind, cls: UNKNOWN_ISSUE_CLS }
+  return { label: ISSUE_KIND_LABEL[kind] ?? kind, cls: ISSUE_CLS[kind] ?? UNKNOWN_ISSUE_CLS }
 }
 
 const PAGE = 25
@@ -60,9 +62,9 @@ function QualityTile({ icon: Icon, label, value, total, tone }: TileProps) {
   )
 }
 
-type Props = { quality: DispenserQuality }
+type Props = { quality: DispenserQuality; range: CsvRange }
 
-export function IntegrationQualityPanel({ quality }: Props) {
+export function IntegrationQualityPanel({ quality, range }: Props) {
   const [visible, setVisible] = useState(PAGE)
   const total = quality.activeMovements
 
@@ -93,6 +95,8 @@ export function IntegrationQualityPanel({ quality }: Props) {
       title="Calidad de integración"
       description="Movimientos que no llegaron bien a Aguas u Odoo y requieren corrección"
       icon={AlertTriangle}
+      // Every movement with problems, not only the ones on screen.
+      actions={<ExportCsvButton slug="dispensers-calidad-de-integracion" range={range} rows={quality.issues} columns={ISSUE_COLUMNS} />}
     >
       <div className="grid grid-cols-2 divide-x divide-y divide-zinc-100 border-b border-zinc-100 lg:grid-cols-5 lg:divide-y-0">
         <QualityTile icon={CheckCircle2} label="Enviados a Aguas" value={quality.sentToAguas} total={total} tone="good" />

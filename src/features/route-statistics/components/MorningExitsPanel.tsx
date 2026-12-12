@@ -1,15 +1,17 @@
 import { format, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { Sunrise } from 'lucide-react'
-import { Panel } from '@/shared/components/ui'
+import { ExportCsvButton, Panel } from '@/shared/components/ui'
+import type { CsvRange } from '@/shared/lib/csv'
+import { MORNING_DAY_COLUMNS, MORNING_ROUTE_COLUMNS } from '../lib/exportColumns'
 import type { DailyExits, RouteCount } from '../types'
 
 const TOP_ROUTES = 10
 
-type Props = { days: DailyExits[]; byRoute: RouteCount[] }
+type Props = { days: DailyExits[]; byRoute: RouteCount[]; range: CsvRange }
 
 /** Exits made on the delivery day itself instead of the day before. */
-export function MorningExitsPanel({ days, byRoute }: Props) {
+export function MorningExitsPanel({ days, byRoute, range }: Props) {
   const withMorning = days.filter((d) => d.morning > 0)
   const anyExit = days.some((d) => d.morning + d.dayBefore > 0)
   return (
@@ -17,6 +19,13 @@ export function MorningExitsPanel({ days, byRoute }: Props) {
       title="Salidas hechas a la mañana"
       description="Controles de salida hechos el mismo día del reparto, en vez del día anterior."
       icon={Sunrise}
+      actions={
+        <>
+          <ExportCsvButton slug="repartos-salidas-a-la-manana-por-dia" range={range} rows={withMorning} columns={MORNING_DAY_COLUMNS} label="CSV por día" />
+          {/* Every route, not only the ones listed below. */}
+          <ExportCsvButton slug="repartos-salidas-a-la-manana-por-reparto" range={range} rows={byRoute} columns={MORNING_ROUTE_COLUMNS} label="CSV por reparto" />
+        </>
+      }
     >
       {withMorning.length === 0 ? (
         <p className="px-5 py-8 text-center text-sm text-zinc-500">

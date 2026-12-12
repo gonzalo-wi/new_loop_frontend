@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Clock } from 'lucide-react'
-import { Panel } from '@/shared/components/ui'
+import { ExportCsvButton, Panel } from '@/shared/components/ui'
+import type { CsvRange } from '@/shared/lib/csv'
+import { pad2 } from '@/shared/lib/time'
+import { monthOf } from '../lib/arrivals'
 import { formatClock } from '../lib/duration'
+import { HOUR_COLUMNS } from '../lib/exportColumns'
+import { MonthlyArrivalsExport } from './MonthlyArrivalsExport'
 import type { HourArrivals } from '../types'
 
 const HEIGHT = 180
@@ -13,13 +18,12 @@ const GRID_COLOR = '#f4f4f5'
 const TICKS = 4
 const LABEL_EVERY = 2
 
-type Props = { hours: HourArrivals[]; singleDay: boolean }
+type Props = { hours: HourArrivals[]; singleDay: boolean; range: CsvRange; branchId: string | undefined }
 
-const pad2 = (n: number) => String(n).padStart(2, '0')
 const hourLabel = (hour: number) => `${pad2(hour)}:00`
 
 /** Arrivals per hour of the entry control; for a single day a bar opens the routes of that hour. */
-export function ArrivalsByHourChart({ hours, singleDay }: Props) {
+export function ArrivalsByHourChart({ hours, singleDay, range, branchId }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(720)
   const [selected, setSelected] = useState<number | null>(null)
@@ -52,6 +56,7 @@ export function ArrivalsByHourChart({ hours, singleDay }: Props) {
           : 'Según la hora del control de entrada, sumando todo el período. Elegí un solo día para ver qué repartos fueron.'
       }
       icon={Clock}
+      actions={<ExportCsvButton slug="repartos-llegadas-por-hora" range={range} rows={total === 0 ? [] : hours} columns={HOUR_COLUMNS} />}
     >
       {/* The wrapper stays mounted, empty or not, so its width is always measured. */}
       <div ref={wrapRef} className={total === 0 ? undefined : 'px-5 py-4'}>
@@ -130,6 +135,8 @@ export function ArrivalsByHourChart({ hours, singleDay }: Props) {
           </>
         )}
       </div>
+      {/* Always there, chart or not: the month to export need not be the one on screen. */}
+      <MonthlyArrivalsExport initialMonth={monthOf(range.from)} branchId={branchId} />
     </Panel>
   )
 }

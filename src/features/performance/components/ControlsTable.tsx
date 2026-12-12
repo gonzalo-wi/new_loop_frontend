@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { ClipboardCheck } from 'lucide-react'
-import { DataTable, Panel } from '@/shared/components/ui'
+import { DataTable, ExportCsvButton, Panel } from '@/shared/components/ui'
 import type { TableColumn } from '@/shared/types'
-import type { CsvColumn } from '../lib/csv'
+import type { CsvColumn } from '@/shared/lib/csv'
 import type { DateRange } from '../lib/dateRange'
 import { formatCount, formatMinutes, formatPercent } from '../lib/format'
 import { isLowSample } from '../lib/lowSample'
@@ -10,7 +10,6 @@ import type { SortValue } from '../lib/sortRows'
 import { hasControlActivity, submittedControls, userLabel } from '../lib/summary'
 import { useSortedRows } from '../hooks/useSortedRows'
 import type { UserPerformance } from '../types'
-import { ExportCsvButton } from './ExportCsvButton'
 import { LowSampleTag } from './LowSampleTag'
 import { UserCell } from './UserCell'
 
@@ -88,7 +87,7 @@ export function ControlsTable({ users, range, selectedUserId, onSelect }: Props)
       title="Controles de stock"
       description="Un control está mal hecho si el chofer lo rechazó, se editó después de enviarlo o un supervisor lo corrigió. Tocá un controlador para ver su detalle."
       icon={ClipboardCheck}
-      actions={<ExportCsvButton table="controles" range={range} rows={rows} columns={CSV_COLUMNS} />}
+      actions={<ExportCsvButton slug="desempeno-controles" range={range} rows={rows} columns={CSV_COLUMNS} />}
     >
       <DataTable
         columns={COLUMNS}

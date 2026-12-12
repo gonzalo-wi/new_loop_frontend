@@ -59,3 +59,8 @@ export type RouteRejections = {
 }
 
 export type RouteStatisticsFilters = { from: string; to: string; branchId?: string }
+
+/** One entry control of a route: GET /performance/routes/arrivals. */
+export type RouteArrival = { /** yyyy-MM-dd */ date: string; routeCode: string; branchName: string; /** HH:mm:ss */ arrivedAt: string }
+
+export type RouteArrivals = { from: string; to: string; arrivals: RouteArrival[] }

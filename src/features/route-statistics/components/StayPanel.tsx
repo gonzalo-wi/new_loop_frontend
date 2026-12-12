@@ -1,20 +1,29 @@
 import { Clock3 } from 'lucide-react'
-import { Panel } from '@/shared/components/ui'
+import { ExportCsvButton, Panel } from '@/shared/components/ui'
+import type { CsvRange } from '@/shared/lib/csv'
 import { formatCount } from '@/features/performance/lib/format'
 import { formatDuration } from '../lib/duration'
+import { STAY_BRANCH_COLUMNS, STAY_ROUTE_COLUMNS } from '../lib/exportColumns'
 import type { BranchStay, RouteStay } from '../types'
 
 const LONGEST_ROUTES = 10
 
-type Props = { byBranch: BranchStay[]; byRoute: RouteStay[] }
+type Props = { byBranch: BranchStay[]; byRoute: RouteStay[]; range: CsvRange }
 
 /** Average stay per branch and the routes that stay longest (entry control → exit control, same day). */
-export function StayPanel({ byBranch, byRoute }: Props) {
+export function StayPanel({ byBranch, byRoute, range }: Props) {
   return (
     <Panel
       title="Tiempo adentro de la planta"
       description="Desde el control de entrada hasta el control de salida del mismo día."
       icon={Clock3}
+      actions={
+        <>
+          <ExportCsvButton slug="repartos-tiempo-adentro-por-sucursal" range={range} rows={byBranch} columns={STAY_BRANCH_COLUMNS} label="CSV por sucursal" />
+          {/* Every route, not only the ones listed below. */}
+          <ExportCsvButton slug="repartos-tiempo-adentro-por-reparto" range={range} rows={byRoute} columns={STAY_ROUTE_COLUMNS} label="CSV por reparto" />
+        </>
+      }
     >
       {byRoute.length === 0 ? (
         <p className="px-5 py-8 text-center text-sm text-zinc-500">

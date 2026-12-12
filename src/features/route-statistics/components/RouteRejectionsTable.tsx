@@ -1,20 +1,20 @@
 import { MessageSquareWarning } from 'lucide-react'
-import { Panel } from '@/shared/components/ui'
+import { ExportCsvButton, Panel } from '@/shared/components/ui'
+import type { CsvRange } from '@/shared/lib/csv'
 import { formatRate } from '../lib/duration'
+import { REJECTION_COLUMNS, UNKNOWN_ROUTE } from '../lib/exportColumns'
 import type { RouteRejections } from '../types'
 
-// Old rejections imported from the audit history may have kept no route.
-const UNKNOWN_ROUTE = 'Sin reparto'
-
-type Props = { rows: RouteRejections[] }
+type Props = { rows: RouteRejections[]; range: CsvRange }
 
 /** Routes whose drivers rejected entry controls, most rejections first. */
-export function RouteRejectionsTable({ rows }: Props) {
+export function RouteRejectionsTable({ rows, range }: Props) {
   return (
     <Panel
       title="Rechazos por reparto"
       description="Veces que el chofer rechazó el control de entrada. El % es sobre las entradas del reparto en el período."
       icon={MessageSquareWarning}
+      actions={<ExportCsvButton slug="repartos-rechazos" range={range} rows={rows} columns={REJECTION_COLUMNS} />}
     >
       {rows.length === 0 ? (
         <p className="px-5 py-8 text-center text-sm text-zinc-500">Ningún chofer rechazó controles en el período.</p>

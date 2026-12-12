@@ -25,6 +25,7 @@ import {
   Gauge,
   CalendarOff,
   Timer,
+  Scale,
 } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 import { ROUTES } from '@/shared/constants'
@@ -103,6 +104,7 @@ const NAV_GROUPS: NavGroup[] = [
       { to: ROUTES.STATISTICS_DISPENSERS, icon: Droplets, label: 'Dispensers' },
       { to: ROUTES.STATISTICS_PERFORMANCE, icon: Gauge, label: 'Desempeño' },
       { to: ROUTES.STATISTICS_ROUTES, icon: Timer, label: 'Repartos' },
+      { to: ROUTES.STATISTICS_LOAD_BALANCE, icon: Scale, label: 'Carga vs descarga' },
     ],
   },
   {

@@ -1,19 +1,22 @@
 import { format, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { Truck } from 'lucide-react'
-import { Panel } from '@/shared/components/ui'
+import { ExportCsvButton, Panel } from '@/shared/components/ui'
+import type { CsvRange } from '@/shared/lib/csv'
+import { MISSING_ENTRY_COLUMNS } from '../lib/exportColumns'
 import type { CoverageDay } from '../types'
 
-type Props = { coverage: CoverageDay[] }
+type Props = { coverage: CoverageDay[]; range: CsvRange }
 
 /** Routes that went out and have no entry control for that date: every truck that leaves comes back. */
-export function MissingEntriesPanel({ coverage }: Props) {
+export function MissingEntriesPanel({ coverage, range }: Props) {
   const missing = coverage.filter((day) => day.missingEntries > 0)
   return (
     <Panel
       title="Repartos que volvieron sin control de entrada"
       description="Solo días que ya terminaron: lo de hoy todavía puede estar en la calle."
       icon={Truck}
+      actions={<ExportCsvButton slug="desempeno-repartos-sin-entrada" range={range} rows={missing} columns={MISSING_ENTRY_COLUMNS} />}
     >
       {missing.length === 0 ? (
         <p className="px-5 py-8 text-center text-sm text-zinc-500">

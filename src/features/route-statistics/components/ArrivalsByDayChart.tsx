@@ -1,15 +1,17 @@
 import { CalendarDays } from 'lucide-react'
-import { Panel } from '@/shared/components/ui'
+import { ExportCsvButton, Panel } from '@/shared/components/ui'
+import type { CsvRange } from '@/shared/lib/csv'
 import { DailyBarsChart, type BarSeries } from '@/features/performance/components/DailyBarsChart'
+import { dayArrivalColumns } from '../lib/exportColumns'
 import type { DailyArrivals } from '../types'
 
 // One color per branch, in the order the backend lists them (by name).
 const BRANCH_COLORS = ['#2563eb', '#0d9488', '#d97706', '#7c3aed', '#db2777', '#4b5563']
 
-type Props = { days: DailyArrivals[] }
+type Props = { days: DailyArrivals[]; range: CsvRange }
 
 /** Routes that came back (entry control) per day, one bar per branch. */
-export function ArrivalsByDayChart({ days }: Props) {
+export function ArrivalsByDayChart({ days, range }: Props) {
   const branches = days[0]?.branches ?? []
   const series: BarSeries[] = branches.map((b, i) => ({
     key: b.branchId,
@@ -27,6 +29,9 @@ export function ArrivalsByDayChart({ days }: Props) {
       title="Repartos por día"
       description="Repartos que volvieron (tienen control de entrada), por sucursal."
       icon={CalendarDays}
+      actions={
+        <ExportCsvButton slug="repartos-por-dia" range={range} rows={total === 0 ? [] : days} columns={dayArrivalColumns(days)} />
+      }
     >
       {total === 0 ? (
         <p className="px-5 py-8 text-center text-sm text-zinc-500">No volvieron repartos en el período.</p>
