@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/utils'
 import type { TableSort } from '@/shared/types'
 import { formatCount } from '@/features/performance/lib/format'
 import { nextSort } from '@/features/performance/lib/sortRows'
-import { ROUTE_COLUMNS } from '../lib/exportColumns'
+import { buildRouteExport } from '../lib/exportColumns'
 import { formatUnitsPerTrip, surplusText } from '../lib/format'
 import {
   routeDetail,
@@ -20,7 +20,14 @@ import { LoadBar, stripes } from './LoadBar'
 import { RouteDetailPanel } from './RouteDetailPanel'
 import { SurplusValue } from './SurplusValue'
 
-type Props = { routes: RouteBalance[]; rows: LoadBalanceRow[]; range: CsvRange }
+type Props = {
+  routes: RouteBalance[]
+  /** Counted rows: what the route detail shows. */
+  rows: LoadBalanceRow[]
+  /** Every row of the range: the export breaks each route down by every product. */
+  exportRows: LoadBalanceRow[]
+  range: CsvRange
+}
 
 type Column = { key: string; header: string; align?: 'right'; sortable?: boolean; title?: string; className?: string }
 
@@ -47,10 +54,11 @@ function SortIcon({ active, direction }: { active: boolean; direction: TableSort
 }
 
 /** Every route ranked by surplus; a row opens its products and its trips. */
-export function RoutesBalanceTable({ routes, rows, range }: Props) {
+export function RoutesBalanceTable({ routes, rows, exportRows, range }: Props) {
   const [sort, setSort] = useState<TableSort>(INITIAL_SORT)
   const [openKey, setOpenKey] = useState<string | null>(null)
   const sorted = useMemo(() => sortRouteBalances(routes, sort), [routes, sort])
+  const routeExport = useMemo(() => buildRouteExport(sorted, exportRows), [sorted, exportRows])
   const detail = useMemo(() => (openKey === null ? null : routeDetail(rows, openKey)), [rows, openKey])
   const maxLoad = Math.max(0, ...routes.map((r) => Math.max(r.loaded, r.returnedFull)))
 
@@ -59,7 +67,7 @@ export function RoutesBalanceTable({ routes, rows, range }: Props) {
       title="Sobrante por reparto"
       description="Tocá un reparto para ver qué productos le vuelven y en qué viajes."
       icon={Truck}
-      actions={<ExportButton slug="carga-vs-descarga-repartos" range={range} rows={sorted} columns={ROUTE_COLUMNS} />}
+      actions={<ExportButton slug="carga-vs-descarga-repartos" range={range} rows={routeExport.rows} columns={routeExport.columns} />}
     >
       <p className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-zinc-100 px-5 py-2 text-xs text-zinc-500">
         <span className="inline-flex items-center gap-1.5">
