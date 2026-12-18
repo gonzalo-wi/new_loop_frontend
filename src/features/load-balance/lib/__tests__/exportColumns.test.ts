@@ -45,12 +45,22 @@ describe('DETAIL_COLUMNS', () => {
   it('exports the raw row with the difference', () => {
     expect(DETAIL_COLUMNS.map((c) => c.header)).toEqual([
       'Fecha', 'Reparto', 'Sucursal', 'Código de producto', 'Producto', 'Cargado', 'Volvió lleno', 'Diferencia',
+      'Tipo', 'Siempre vuelve', 'Controló salida', 'Controló entrada', 'Camión ordenado salida', 'Camión ordenado entrada',
     ])
-    expect(line(DETAIL_COLUMNS, row({}))).toEqual(['01/12/2026', '1', 'Norte', 'B20', 'Bidón 20 L', 120, 20, 100])
+    expect(line(DETAIL_COLUMNS, row({}))).toEqual(['01/12/2026', '1', 'Norte', 'B20', 'Bidón 20 L', 120, 20, 100,
+      'Retornable', 'No', null, null, null, null,
+    ])
   })
 
   it('keeps a negative difference when more came back than left', () => {
     expect(line(DETAIL_COLUMNS, row({ loaded: 10, returnedFull: 14 }))[7]).toBe(-4)
+  })
+})
+
+describe('DETAIL_COLUMNS new fields', () => {
+  it('exports type, always-return flag, controllers and truck order', () => {
+    const r = row({ productType: 'DESCARTABLE', alwaysReturns: true, exitControllerName: 'Ana', entryControllerName: 'Luis', exitTruckOrdered: true, entryTruckOrdered: false })
+    expect(line(DETAIL_COLUMNS, r).slice(8)).toEqual(['Descartable', 'Sí', 'Ana', 'Luis', 'Sí', 'No'])
   })
 })
 

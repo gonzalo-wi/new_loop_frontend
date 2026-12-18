@@ -2,6 +2,7 @@ import { csvDay, csvDecimal, type CsvColumn } from '@/shared/lib/csv'
 import { compareRouteCodes } from '@/shared/lib/routeCode'
 import type { LoadBalanceRow } from '../types'
 import type { ProductBalance, RouteBalance } from './loadBalance'
+import { yesNo } from './tripExport'
 
 const PERCENT = 100
 
@@ -36,6 +37,12 @@ export const DETAIL_COLUMNS: CsvColumn<LoadBalanceRow>[] = [
   { header: 'Cargado', exportValue: (r) => r.loaded },
   { header: 'Volvió lleno', exportValue: (r) => r.returnedFull },
   { header: 'Diferencia', exportValue: (r) => r.loaded - r.returnedFull },
+  { header: 'Tipo', exportValue: (r) => (r.productType === 'DESCARTABLE' ? 'Descartable' : 'Retornable') },
+  { header: 'Siempre vuelve', exportValue: (r) => (r.alwaysReturns === true ? 'Sí' : 'No') },
+  { header: 'Controló salida', exportValue: (r) => r.exitControllerName ?? null },
+  { header: 'Controló entrada', exportValue: (r) => r.entryControllerName ?? null },
+  { header: 'Camión ordenado salida', exportValue: (r) => yesNo(r.exitTruckOrdered) },
+  { header: 'Camión ordenado entrada', exportValue: (r) => yesNo(r.entryTruckOrdered) },
 ]
 
 export function sortDetailRows(rows: LoadBalanceRow[]): LoadBalanceRow[] {

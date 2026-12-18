@@ -1,18 +1,26 @@
 import { ExportButton } from '@/shared/components/ui'
 import type { CsvRange } from '@/shared/lib/csv'
 import { formatCount } from '@/features/performance/lib/format'
+import { useMemo } from 'react'
 import { DETAIL_COLUMNS, sortDetailRows } from '../lib/exportColumns'
+import { buildTripExport } from '../lib/tripExport'
 import { balanceSentence } from '../lib/format'
 import { surplusLevel, type Headline } from '../lib/loadBalance'
 import type { LoadBalanceRow } from '../types'
 import { LoadBar, stripes } from './LoadBar'
 
-type Props = { headline: Headline; rows: LoadBalanceRow[]; range: CsvRange }
+type Props = {
+  headline: Headline
+  /** Every row of the range, also the ones that are not counted: the exports carry them all. */
+  rows: LoadBalanceRow[]
+  range: CsvRange
+}
 
 /** The whole range as one load: what went out and stayed out, and what came back full. */
 export function BalanceSummary({ headline, rows, range }: Props) {
   const kept = Math.max(0, headline.loaded - headline.returnedFull)
   const level = surplusLevel(headline.surplusRate)
+  const tripExport = useMemo(() => buildTripExport(rows), [rows])
 
   return (
     <section className="flex flex-col justify-between gap-4 rounded-lg border border-zinc-200 bg-white p-5 shadow-card">
@@ -20,13 +28,22 @@ export function BalanceSummary({ headline, rows, range }: Props) {
         <h2 className="max-w-[28ch] text-lg font-semibold leading-snug tracking-tight text-zinc-900">
           {balanceSentence(headline)}
         </h2>
-        <ExportButton
-          slug="carga-vs-descarga-detalle"
-          range={range}
-          rows={sortDetailRows(rows)}
-          columns={DETAIL_COLUMNS}
-          label="Exportar detalle"
-        />
+        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+          <ExportButton
+            slug="carga-vs-descarga-por-viaje"
+            range={range}
+            rows={tripExport.rows}
+            columns={tripExport.columns}
+            label="Exportar por viaje"
+          />
+          <ExportButton
+            slug="carga-vs-descarga-detalle"
+            range={range}
+            rows={sortDetailRows(rows)}
+            columns={DETAIL_COLUMNS}
+            label="Exportar detalle"
+          />
+        </div>
       </div>
 
       <div>

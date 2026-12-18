@@ -7,6 +7,7 @@ import { usePerformanceFilters } from '@/features/performance/hooks/usePerforman
 import { formatCount } from '@/features/performance/lib/format'
 import { loadBalanceErrorMessage, useLoadBalance } from '../hooks/useLoadBalance'
 import { surplusText } from '../lib/format'
+import { balanceView, countedRows, disposableRows } from '../lib/rowFlags'
 import {
   headline,
   hasNoRegisteredLoad,
@@ -16,11 +17,18 @@ import {
   surplusLevel,
   type SurplusLevel,
 } from '../lib/loadBalance'
+import { NothingCountedPanel } from '../components/NothingCountedPanel'
 import { BalanceSummary } from '../components/BalanceSummary'
 import { ProductsBalanceTable } from '../components/ProductsBalanceTable'
 import { RoutesBalanceTable } from '../components/RoutesBalanceTable'
 
 const ACCENT: Record<SurplusLevel, 'default' | 'amber' | 'red'> = { none: 'default', ok: 'default', warn: 'amber', high: 'red' }
+
+const NOT_COUNTED_NOTE =
+  'No se cuentan los productos que siempre vuelven (cajones, canastas, carros, racks, pallets) ni los descartables, que van aparte.'
+const DISPOSABLES_TITLE = 'Descartables'
+const DISPOSABLES_DESCRIPTION = 'Si vuelven llenos, el reparto está saliendo con más consumibles de los que necesita.'
+const DISPOSABLES_SLUG = 'carga-vs-descarga-descartables'
 
 const plural = (count: number, one: string, many: string) => `${formatCount(count)} ${count === 1 ? one : many}`
 
@@ -31,7 +39,17 @@ export function LoadBalancePage() {
 
   const rows = data?.rows
   const summary = useMemo(
-    () => (rows ? { headline: headline(rows), routes: summarizeRoutes(rows), products: summarizeProducts(rows) } : null),
+    () => {
+      if (!rows) return null
+      const counted = countedRows(rows)
+      return {
+        counted,
+        headline: headline(counted),
+        routes: summarizeRoutes(counted),
+        products: summarizeProducts(counted),
+        disposables: summarizeProducts(disposableRows(rows)),
+      }
+    },
     [rows]
   )
   const top = summary?.headline.topRoute ?? null
@@ -66,8 +84,23 @@ export function LoadBalancePage() {
               description="Solo se comparan los repartos que tienen control de salida y de entrada para la misma fecha. Probá con otro rango."
             />
           </Panel>
+        ) : balanceView(rows) === 'nothing-counted' ? (
+          <div className={cn('space-y-5', isFetching && 'opacity-60')}>
+            <p className="text-xs text-zinc-500">{NOT_COUNTED_NOTE}</p>
+            <NothingCountedPanel rows={rows} range={f.filters} />
+            {summary.disposables.length > 0 && (
+              <ProductsBalanceTable
+                products={summary.disposables}
+                range={f.filters}
+                title={DISPOSABLES_TITLE}
+                description={DISPOSABLES_DESCRIPTION}
+                slug={DISPOSABLES_SLUG}
+              />
+            )}
+          </div>
         ) : (
           <div className={cn('space-y-5', isFetching && 'opacity-60')}>
+            <p className="text-xs text-zinc-500">{NOT_COUNTED_NOTE}</p>
             <div className="grid grid-cols-2 gap-4 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
               <div className="col-span-2 grid xl:col-span-1">
                 <BalanceSummary headline={summary.headline} rows={rows} range={f.filters} />
@@ -100,8 +133,17 @@ export function LoadBalancePage() {
             </div>
 
             <RoutesBalanceTable key={`${f.filters.from}-${f.filters.to}-${f.branchId}`}
-                                routes={summary.routes} rows={rows} range={f.filters} />
+                                routes={summary.routes} rows={summary.counted} range={f.filters} />
             <ProductsBalanceTable products={summary.products} range={f.filters} />
+            {summary.disposables.length > 0 && (
+              <ProductsBalanceTable
+                products={summary.disposables}
+                range={f.filters}
+                title={DISPOSABLES_TITLE}
+                description={DISPOSABLES_DESCRIPTION}
+                slug={DISPOSABLES_SLUG}
+              />
+            )}
           </div>
         )}
       </div>
