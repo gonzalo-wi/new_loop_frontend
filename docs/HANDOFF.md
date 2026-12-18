@@ -384,6 +384,17 @@ backend, así que si ahí también sobran esas columnas, se pide del lado del ba
   viajes; si ninguno llega, muestra "—" con la explicación. Si volvieron más unidades llenas que las
   cargadas, la frase principal no habla de "cada 100" sino que pide revisar los controles; si hubo
   devoluciones con carga 0 se muestra "Sin carga registrada" (y ordena como el sobrante más alto).
+  Los KPIs, la tabla de repartos y la de productos **no cuentan** los productos que siempre vuelven
+  (`alwaysReturns`: cajones, canastas, carros, racks, pallets) ni los descartables (`lib/rowFlags.ts`);
+  la página lo avisa en una línea. Los descartables tienen su propia tabla "Descartables" (mismo
+  formato que la de productos, con su exportación) para ver repartos que vuelven con consumibles de más.
+  Exportaciones: "Exportar por viaje" (una fila por viaje: fecha, reparto, sucursal, quién controló
+  salida/entrada, camión ordenado sí/no y, por cada producto del rango, `<código> <nombre> cargado` y
+  `<código> <nombre> volvió lleno`; celda vacía si el producto no estuvo en el viaje; columnas
+  dinámicas armadas en `lib/tripExport.ts`, ordenadas por `productOrder` y código) y "Exportar
+  detalle" (las columnas de siempre más Tipo, Siempre vuelve, quién controló y camión ordenado). Ambas
+  llevan **todos** los productos, también los que no se cuentan. Los campos nuevos del backend son
+  opcionales en `types.ts`: si faltan se lee retornable, no siempre vuelve y sin datos de control.
 
 Contratos del backend que usan (respuesta envuelta en `{ data, message }`; mismos errores que
 `/performance/routes`: 403 por alcance, 400 si el rango supera 92 días):
@@ -394,8 +405,13 @@ GET /performance/routes/arrivals?from&to&branchId
     ordenado por fecha y reparto
 
 GET /performance/load-balance?from&to&branchId
-  → { from, to, rows: [{ date, routeCode, branchName, productCode, productName, loaded, returnedFull }] }
-    solo pares reparto+fecha con salida y entrada; sin productos de equipamiento
+  → { from, to, rows: [{ date, routeCode, branchName, productCode, productName, loaded, returnedFull,
+        productOrder, productType: "RETORNABLE"|"DESCARTABLE", alwaysReturns,
+        exitControllerName, entryControllerName, exitTruckOrdered, entryTruckOrdered }] }
+    (los cuatro últimos son del viaje y se repiten en cada producto; pueden ser null)
+    solo pares reparto+fecha con salida y entrada; los productos de equipamiento (3, ZC, ZR, PM) vienen con alwaysReturns: true
+    IMPORTANTE: desplegar el panel antes de (o junto con) el backend; un panel viejo contaría el
+    equipamiento como sobrante del 100 %
 ```
 
 ---
