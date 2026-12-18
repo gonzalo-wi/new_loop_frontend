@@ -1,8 +1,8 @@
 import { csvDay, csvDecimal, type CsvColumn } from '@/shared/lib/csv'
 import { compareRouteCodes } from '@/shared/lib/routeCode'
 import type { LoadBalanceRow } from '../types'
-import type { ProductBalance, RouteBalance } from './loadBalance'
-import { yesNo } from './tripExport'
+import { routeKey, type ProductBalance, type RouteBalance } from './loadBalance'
+import { productCellColumns, productCellsBy, yesNo } from './tripExport'
 
 const PERCENT = 100
 
@@ -17,6 +17,18 @@ export const ROUTE_COLUMNS: CsvColumn<RouteBalance>[] = [
   { header: 'Sobrante %', exportValue: (r) => percent(r.surplusRate) },
   { header: 'Sobrante promedio por viaje', exportValue: (r) => csvDecimal(r.avgSurplusPerTrip) },
 ]
+
+/**
+ * The route ranking export: the route totals (counted products only, as on screen) followed by two
+ * columns per product with every product the route carried, also the ones left out of the totals.
+ */
+export function buildRouteExport(
+  routes: RouteBalance[],
+  rows: LoadBalanceRow[]
+): { rows: RouteBalance[]; columns: CsvColumn<RouteBalance>[] } {
+  const cells = productCellsBy(rows, (r) => routeKey(r.routeCode, r.branchName))
+  return { rows: routes, columns: [...ROUTE_COLUMNS, ...productCellColumns<RouteBalance>(rows, (r) => cells.get(r.key))] }
+}
 
 export const PRODUCT_COLUMNS: CsvColumn<ProductBalance>[] = [
   { header: 'Código', exportValue: (p) => p.productCode },

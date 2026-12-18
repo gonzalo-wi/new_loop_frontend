@@ -133,7 +133,7 @@ export function LoadBalancePage() {
             </div>
 
             <RoutesBalanceTable key={`${f.filters.from}-${f.filters.to}-${f.branchId}`}
-                                routes={summary.routes} rows={summary.counted} range={f.filters} />
+                                routes={summary.routes} rows={summary.counted} exportRows={rows} range={f.filters} />
             <ProductsBalanceTable products={summary.products} range={f.filters} />
             {summary.disposables.length > 0 && (
               <ProductsBalanceTable

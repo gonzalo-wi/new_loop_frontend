@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CsvColumn } from '@/shared/lib/csv'
-import { DETAIL_COLUMNS, PRODUCT_COLUMNS, ROUTE_COLUMNS, sortDetailRows } from '../exportColumns'
+import { buildRouteExport, DETAIL_COLUMNS, PRODUCT_COLUMNS, ROUTE_COLUMNS, sortDetailRows } from '../exportColumns'
 import { summarizeProducts, summarizeRoutes } from '../loadBalance'
 import type { LoadBalanceRow } from '../../types'
 
@@ -31,6 +31,25 @@ describe('ROUTE_COLUMNS', () => {
   it('leaves the percentage empty when nothing was loaded', () => {
     const [route] = summarizeRoutes([row({ loaded: 0, returnedFull: 0 })])
     expect(line(ROUTE_COLUMNS, route)[5]).toBeNull()
+  })
+})
+
+describe('buildRouteExport', () => {
+  it('adds two columns per product to each route, with every product of the range', () => {
+    const counted = [row({ productOrder: 1 }), row({ date: '2026-12-02', loaded: 80, returnedFull: 30, productOrder: 1 })]
+    const all = [
+      ...counted,
+      row({ productCode: 'C', productName: 'Canasta', productOrder: 0, loaded: 6, returnedFull: 6, alwaysReturns: true }),
+      row({ routeCode: '2', productCode: 'V', productName: 'Vasos', productOrder: 9, loaded: 50, returnedFull: 10, productType: 'DESCARTABLE' }),
+    ]
+    const { rows, columns } = buildRouteExport(summarizeRoutes(counted), all)
+    expect(columns.map((c) => c.header).slice(7)).toEqual([
+      'C Canasta cargado', 'C Canasta volvió lleno',
+      'B20 Bidón 20 L cargado', 'B20 Bidón 20 L volvió lleno',
+      'V Vasos cargado', 'V Vasos volvió lleno',
+    ])
+    expect(rows).toHaveLength(1)
+    expect(line(columns, rows[0])).toEqual(['1', 'Norte', 2, 200, 50, 25, 25, 6, 6, 200, 50, null, null])
   })
 })
 

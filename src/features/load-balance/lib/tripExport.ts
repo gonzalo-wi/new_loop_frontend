@@ -80,16 +80,40 @@ const FIXED_COLUMNS: CsvColumn<TripRow>[] = [
   { header: 'Camión ordenado entrada', exportValue: (t) => yesNo(t.entryTruckOrdered) },
 ]
 
-const cellOf = (code: string, field: keyof ProductCell) => (t: TripRow): CsvValue => t.products.get(code)?.[field] ?? null
+export type ProductCells = Map<string, ProductCell>
+
+/** Each product's figures added up per group (a trip, a route), keyed by product code. */
+export function productCellsBy(rows: LoadBalanceRow[], keyOf: (row: LoadBalanceRow) => string): Map<string, ProductCells> {
+  const groups = new Map<string, ProductCells>()
+  for (const r of rows) {
+    const key = keyOf(r)
+    let cells = groups.get(key)
+    if (!cells) {
+      cells = new Map()
+      groups.set(key, cells)
+    }
+    const seen = cells.get(r.productCode)
+    cells.set(r.productCode, {
+      loaded: (seen?.loaded ?? 0) + r.loaded,
+      returnedFull: (seen?.returnedFull ?? 0) + r.returnedFull,
+    })
+  }
+  return groups
+}
+
+/** Two columns ("cargado", "volvió lleno") per product present in the rows. Empty cell = product not there. */
+export function productCellColumns<T>(rows: LoadBalanceRow[], cellsOf: (item: T) => ProductCells | undefined): CsvColumn<T>[] {
+  const cellOf = (code: string, field: keyof ProductCell) => (item: T): CsvValue => cellsOf(item)?.get(code)?.[field] ?? null
+  return productColumns(rows).flatMap((p): CsvColumn<T>[] => [
+    { header: `${p.code} ${p.name} cargado`, exportValue: cellOf(p.code, 'loaded') },
+    { header: `${p.code} ${p.name} volvió lleno`, exportValue: cellOf(p.code, 'returnedFull') },
+  ])
+}
 
 /**
  * The "Por viaje" export: one row per trip and two columns per product present in the range
  * (every product, also the ones that always return and the disposables). Columns come from the data.
  */
 export function buildTripExport(rows: LoadBalanceRow[]): { rows: TripRow[]; columns: CsvColumn<TripRow>[] } {
-  const productCols = productColumns(rows).flatMap((p): CsvColumn<TripRow>[] => [
-    { header: `${p.code} ${p.name} cargado`, exportValue: cellOf(p.code, 'loaded') },
-    { header: `${p.code} ${p.name} volvió lleno`, exportValue: cellOf(p.code, 'returnedFull') },
-  ])
-  return { rows: groupTrips(rows), columns: [...FIXED_COLUMNS, ...productCols] }
+  return { rows: groupTrips(rows), columns: [...FIXED_COLUMNS, ...productCellColumns<TripRow>(rows, (t) => t.products)] }
 }
