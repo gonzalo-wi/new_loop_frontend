@@ -1,5 +1,8 @@
 import type { ID } from '@/shared/types'
 
+/** ARRIVAL: newest load first, as the list always worked. ROUTE: route number, smallest first (ordered by the backend). */
+export type ControlOrder = 'ARRIVAL' | 'ROUTE'
+
 // ── Stock Controls ────────────────────────────────────────────────────────────
 
 export type StockControlType   = 'EXIT' | 'ENTRY'
@@ -97,6 +100,7 @@ export type StockControlParams = {
   to?: string
   createdFrom?: string
   createdTo?: string
+  order?: ControlOrder
   page: number
   size: number
 }
