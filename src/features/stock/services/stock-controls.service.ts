@@ -42,7 +42,9 @@ export async function fetchStockControls(params: StockControlParams): Promise<St
   if (params.createdTo)    q.set('createdTo', params.createdTo)
   q.set('page', String(params.page))
   q.set('size', String(params.size))
-  q.set('sort', 'createdAt,desc')
+  // The backend orders by route across pages and ignores any sort when asked to.
+  if (params.order === 'ROUTE') q.set('order', 'ROUTE')
+  else q.set('sort', 'createdAt,desc')
 
   const { data } = await api.get<ApiResponse<SpringPage<StockControl>>>(
     `/stock-controls?${q.toString()}`

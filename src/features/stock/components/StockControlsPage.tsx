@@ -5,7 +5,7 @@ import {
   ClipboardList, ArrowDownToLine, ArrowUpFromLine,
 } from 'lucide-react'
 import { fetchStockControls, fetchPendingArrivals } from '../services/stock-controls.service'
-import type { StockControl, StockControlType } from '../types'
+import type { ControlOrder, StockControl, StockControlType } from '../types'
 import { STOCK_CONTROL_STATUS_CONFIG, STOCK_CONTROL_STATUS_OPTIONS } from '../constants'
 import {
   PageHeader,
@@ -27,6 +27,8 @@ import { StockControlDetail } from './StockControlDetail'
 import { RemitoActions } from './RemitoActions'
 import { RemitoBatchBar } from './RemitoBatchBar'
 import { hasRemito, selectedInList } from '../lib/remitoSelection'
+import { DEFAULT_CONTROL_ORDER, sortByRouteCode } from '../lib/controlOrder'
+import { ControlOrderToggle } from './ControlOrderToggle'
 import { canCorrectStockControl, canManageStockControls, canPrintRemitos } from '../permissions'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 
@@ -54,6 +56,7 @@ export function StockControlsPage({ type, title, description, createLabel }: Pro
   const [from, setFrom]             = useState(TODAY)
   const [to, setTo]                 = useState(TODAY)
   const [page, setPage]             = useState(0)
+  const [order, setOrder]           = useState<ControlOrder>(DEFAULT_CONTROL_ORDER)
   const [selectedControl, setSelectedControl] = useState<StockControl | null>(null)
   const [showForm, setShowForm]     = useState(false)
   const [detailControl, setDetailControl] = useState<StockControl | null>(null)
@@ -70,8 +73,8 @@ export function StockControlsPage({ type, title, description, createLabel }: Pro
   const { data, isLoading, isError, refetch } = useQuery({
     // Operators look for what was loaded today, so the range applies to the
     // creation date; an EXIT's controlDate is the next delivery day.
-    queryKey: ['stock-controls', type, { statusFilter, from, to, page }],
-    queryFn: () => fetchStockControls({ type, createdFrom: from, createdTo: to, page, size: type === 'EXIT' ? EXIT_PAGE_SIZE : PAGE_SIZE }),
+    queryKey: ['stock-controls', type, { statusFilter, from, to, page, order }],
+    queryFn: () => fetchStockControls({ type, createdFrom: from, createdTo: to, order, page, size: type === 'EXIT' ? EXIT_PAGE_SIZE : PAGE_SIZE }),
     refetchInterval: 30_000,
   })
 
@@ -101,7 +104,7 @@ export function StockControlsPage({ type, title, description, createLabel }: Pro
 
   const filteredRoutes = useMemo(() => {
     if (!pendingArrivals || !pendingBranchId) return []
-    return pendingArrivals.pendingRoutes.filter((r) => r.branchId === pendingBranchId)
+    return sortByRouteCode(pendingArrivals.pendingRoutes.filter((r) => r.branchId === pendingBranchId))
   }, [pendingArrivals, pendingBranchId])
 
   const controls = data?.content ?? []
@@ -432,6 +435,7 @@ export function StockControlsPage({ type, title, description, createLabel }: Pro
             <span className="text-xs text-zinc-300">–</span>
             <DatePicker value={to} onChange={resetPage(setTo)} placeholder="Hasta" className="w-32" />
           </div>
+          <ControlOrderToggle value={order} onChange={resetPage(setOrder)} />
           <span className="ml-auto text-xs text-zinc-400">
             {meta ? `${meta.totalElements} registro${meta.totalElements !== 1 ? 's' : ''}` : ''}
           </span>
