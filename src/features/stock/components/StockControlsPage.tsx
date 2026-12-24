@@ -27,7 +27,8 @@ import { StockControlDetail } from './StockControlDetail'
 import { RemitoActions } from './RemitoActions'
 import { RemitoBatchBar } from './RemitoBatchBar'
 import { hasRemito, selectedInList } from '../lib/remitoSelection'
-import { DEFAULT_CONTROL_ORDER, sortByRouteCode } from '../lib/controlOrder'
+import { DEFAULT_CONTROL_ORDER } from '../lib/controlOrder'
+import { filterPendingRoutes } from '../lib/pendingRoutes'
 import { ControlOrderToggle } from './ControlOrderToggle'
 import { canCorrectStockControl, canManageStockControls, canPrintRemitos } from '../permissions'
 import { useAuthStore } from '@/features/auth/store/auth.store'
@@ -61,6 +62,7 @@ export function StockControlsPage({ type, title, description, createLabel }: Pro
   const [showForm, setShowForm]     = useState(false)
   const [detailControl, setDetailControl] = useState<StockControl | null>(null)
   const [pendingBranchId, setPendingBranchId] = useState('')
+  const [pendingRouteQuery, setPendingRouteQuery] = useState('')
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set())
 
   const debouncedSearch = useDebounce(search)
@@ -102,10 +104,12 @@ export function StockControlsPage({ type, title, description, createLabel }: Pro
     [branchGroups]
   )
 
+  const showPendingRoutes = pendingBranchId !== '' || pendingRouteQuery.trim() !== ''
+
   const filteredRoutes = useMemo(() => {
-    if (!pendingArrivals || !pendingBranchId) return []
-    return sortByRouteCode(pendingArrivals.pendingRoutes.filter((r) => r.branchId === pendingBranchId))
-  }, [pendingArrivals, pendingBranchId])
+    if (!pendingArrivals || !showPendingRoutes) return []
+    return filterPendingRoutes(pendingArrivals.pendingRoutes, { branchId: pendingBranchId, query: pendingRouteQuery })
+  }, [pendingArrivals, pendingBranchId, pendingRouteQuery, showPendingRoutes])
 
   const controls = data?.content ?? []
   const meta     = data?.page
@@ -339,6 +343,12 @@ export function StockControlsPage({ type, title, description, createLabel }: Pro
             </div>
 
             <div className="ml-auto flex items-center gap-2">
+              <SearchInput
+                value={pendingRouteQuery}
+                onChange={setPendingRouteQuery}
+                placeholder="Buscar reparto..."
+                className="w-44"
+              />
               <Combobox
                 value={pendingBranchId}
                 onChange={setPendingBranchId}
@@ -358,8 +368,8 @@ export function StockControlsPage({ type, title, description, createLabel }: Pro
             </div>
           </div>
 
-          {/* Table — grouped by branch (default) or routes for selected branch */}
-          {!pendingBranchId ? (
+          {/* Table — grouped by branch (default) or routes matching the branch / typed route */}
+          {!showPendingRoutes ? (
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-zinc-100 bg-zinc-50">
@@ -409,6 +419,13 @@ export function StockControlsPage({ type, title, description, createLabel }: Pro
                     <td className="px-4 py-2.5 font-mono text-xs text-zinc-400">{r.controlDate}</td>
                   </tr>
                 ))}
+                {filteredRoutes.length === 0 && (
+                  <tr>
+                    <td colSpan={3} className="px-5 py-4 text-sm text-zinc-500">
+                      No hay repartos pendientes con ese número: ya llegó o no tiene salida para hoy.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           )}
