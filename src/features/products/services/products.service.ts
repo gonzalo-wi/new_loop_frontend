@@ -1,3 +1,4 @@
+import { toBusiness, type Business } from '@/shared/business'
 import { api } from '@/shared/lib/api'
 import type { Product, ProductFormData, ProductType } from '../types'
 
@@ -13,6 +14,7 @@ type ProductDto = {
   fullEqualsTotal?: boolean
   type: 'RETORNABLE' | 'DESCARTABLE'
   unit?: string
+  business?: string
   active: boolean
   createdAt: string
   updatedAt: string
@@ -48,6 +50,7 @@ function fromDto(dto: ProductDto): Product {
     fullEqualsTotal: dto.fullEqualsTotal ?? false,
     type:         TYPE_FROM_API[dto.type],
     unit:         dto.unit,
+    business:     toBusiness(dto.business),
     status:       dto.active ? 'active' : 'inactive',
     createdAt:    dto.createdAt,
     updatedAt:    dto.updatedAt,
@@ -64,6 +67,7 @@ function toCreateDto(data: ProductFormData) {
     fullEqualsTotal: data.fullEqualsTotal,
     type:         TYPE_TO_API[data.type],
     unit:         data.unit,
+    business:     data.business,
   }
 }
 
@@ -79,9 +83,10 @@ function extractMessage(err: unknown): string {
 
 // ── Service functions ─────────────────────────────────────────────────────────
 
-export async function fetchProducts(): Promise<Product[]> {
+export async function fetchProducts(business?: Business): Promise<Product[]> {
+  const filter = business ? `&business=${business}` : ''
   const { data } = await api.get<ApiResponse<SpringPage<ProductDto>>>(
-    '/products?size=200'
+    `/products?size=200${filter}`
   )
   return data.data.content
     .map(fromDto)

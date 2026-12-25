@@ -15,7 +15,11 @@ import {
   Combobox,
   DatePicker,
   SearchInput,
+  BusinessBadge,
+  ErrorState,
 } from '@/shared/components/ui'
+import { BUSINESS_LABELS } from '@/shared/business'
+import { buildControlLines, hasUsefulLine, productsForControl } from '../lib/controlProducts'
 import { useEscapeKey } from '@/shared/hooks/useEscapeKey'
 import { localISODate } from '@/shared/lib/utils'
 
@@ -54,7 +58,7 @@ type FormData = z.infer<typeof schema>
 type Props = {
   type: StockControlType
   control: StockControl | null
-  /** The control already reached Aguas: save through the audited correction flow, which re-sends it. */
+  /** The control was already sent: save through the audited correction flow, which re-sends it. */
   correcting?: boolean
   onClose: () => void
   onSuccess: () => void
@@ -76,27 +80,19 @@ export function StockControlFormModal({ type, control, correcting = false, onClo
 
   const { data: branches   = [] } = useQuery({ queryKey: ['branches'],   queryFn: fetchBranches })
   const { data: deliveries = [] } = useQuery({ queryKey: ['deliveries'], queryFn: fetchDeliveries })
-  const { data: products   = [], isLoading: productsLoading } = useQuery({
+  const {
+    data: products = [],
+    isLoading: productsLoading,
+    // Only a failure with nothing to show; a failed background refetch keeps the catalog.
+    isLoadingError: productsFailed,
+    refetch: refetchProducts,
+  } = useQuery({
     queryKey: ['products'],
-    queryFn: fetchProducts,
+    queryFn: () => fetchProducts(),
   })
 
   const activeBranches   = branches.filter((b) => b.status === 'active')
   const activeDeliveries = deliveries.filter((d) => d.status === 'active')
-  const activeProducts   = products.filter((p) => p.status === 'active')
-
-  function buildItems(existingItems: StockControl['items'] = []) {
-    return activeProducts.map((p) => {
-      const existing = existingItems.find((i) => i.productId === p.id)
-      return {
-        productId:        p.id,
-        totalQuantity:    existing?.totalQuantity    ?? 0,
-        fullQuantity:     existing?.fullQuantity     ?? 0,
-        exchangeQuantity: existing?.exchangeQuantity ?? 0,
-        observations:     existing?.observations     ?? '',
-      }
-    })
-  }
 
   const todayISO = localISODate()
 
@@ -108,21 +104,20 @@ export function StockControlFormModal({ type, control, correcting = false, onClo
         controlDate:  control.controlDate,
         observations: control.observations ?? '',
         truckOrdered: control.truckOrdered,
-        items:        buildItems(control.items),
+        items:        [],
         reason:       '',
       }
     }
     return {
       branchId: '', routeId: '', controlDate: type === 'ENTRY' ? todayISO : '',
       observations: '', truckOrdered: false,
-      items:    buildItems(),
+      items:    [],
     }
   }
 
   const {
     register,
     handleSubmit,
-    reset,
     control: formControl,
     getValues,
     setError,
@@ -132,13 +127,26 @@ export function StockControlFormModal({ type, control, correcting = false, onClo
     defaultValues: buildDefaultValues(),
   })
 
-  const { fields, update } = useFieldArray({ control: formControl, name: 'items' })
+  const { fields, update, replace } = useFieldArray({ control: formControl, name: 'items' })
   const watchedItems = useWatch({ control: formControl, name: 'items' })
+  const routeId      = useWatch({ control: formControl, name: 'routeId' })
 
-  // Re-populate whenever products finish loading or we switch between create/edit
+  // A control keeps the business it was created with; a new one takes its route's.
+  const business = control ? control.business : deliveries.find((d) => d.id === routeId)?.business
+  const rows     = productsForControl(products, business, control?.items ?? [])
+  const rowById  = new Map(rows.map((p) => [p.id, p]))
+  const rowKey   = rows.map((p) => p.id).join()
+
+  // Rebuild the lines when the set of products changes (catalog loaded, route of another business),
+  // keeping what was already typed.
   useEffect(() => {
-    if (!productsLoading) reset(buildDefaultValues())
-  }, [control, productsLoading, activeProducts.length]) // eslint-disable-line
+    if (productsLoading) return
+    replace(buildControlLines(rows, getValues('items'), control?.items ?? []))
+    // Only these two: `rows` is a new array on every render (`rowKey` is its identity), and rebuilding
+    // on anything else would replace the lines while the user types.
+  }, [rowKey, productsLoading])
+
+  const needsQuantity = business === 'COFFEE' && !hasUsefulLine(type, watchedItems ?? [])
 
   const loadedCount = (watchedItems ?? []).filter((i) => Number(i?.totalQuantity) > 0).length
   const totalUnits  = (watchedItems ?? []).reduce((sum, i) => sum + (Number(i?.totalQuantity) || 0), 0)
@@ -200,7 +208,7 @@ export function StockControlFormModal({ type, control, correcting = false, onClo
     .map((_, index) => index)
     .filter((index) => {
       if (!productSearch) return true
-      const product = activeProducts[index]
+      const product = rowById.get(fields[index].productId)
       const q = productSearch.toLowerCase()
       return product?.name.toLowerCase().includes(q) || product?.code.toLowerCase().includes(q)
     })
@@ -247,7 +255,7 @@ export function StockControlFormModal({ type, control, correcting = false, onClo
             {isCorrecting && (
               <div className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
                 <p className="text-xs text-amber-800">
-                  Este control ya fue enviado a Aguas. Al guardar, la corrección queda auditada
+                  Este control ya fue enviado. Al guardar, la corrección queda auditada
                   y el control se vuelve a enviar con los datos nuevos.
                 </p>
                 <FormField label="Motivo de la corrección" htmlFor="reason" required error={errors.reason?.message} fullWidth>
@@ -341,17 +349,20 @@ export function StockControlFormModal({ type, control, correcting = false, onClo
             <div>
               <div className="mb-3 flex flex-wrap items-end justify-between gap-3 border-b border-zinc-100 pb-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-zinc-800">Cantidades por producto</h3>
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-800">
+                    Cantidades por producto
+                    {business && <BusinessBadge business={business} />}
+                  </h3>
                   <p className="mt-0.5 text-xs text-zinc-400">
                     {isExit
                       ? 'Ingresá el total por producto. Los que no se carguen quedan en 0.'
                       : 'Ingresá las cantidades para cada producto. Los que no se carguen quedan en 0.'}
                   </p>
                 </div>
-                {activeProducts.length > 0 && (
+                {rows.length > 0 && (
                   <div className="flex items-center gap-1.5">
                     <span className="inline-flex items-center rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] font-medium text-zinc-600">
-                      {loadedCount} de {activeProducts.length} cargados
+                      {loadedCount} de {rows.length} cargados
                     </span>
                     <span className="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2 py-1 font-mono text-[11px] font-bold text-blue-700">
                       {totalUnits} u.
@@ -365,8 +376,19 @@ export function StockControlFormModal({ type, control, correcting = false, onClo
                   <Loader2 size={16} className="animate-spin text-zinc-400" />
                   <span className="ml-2 text-sm text-zinc-400">Cargando productos...</span>
                 </div>
-              ) : activeProducts.length === 0 ? (
-                <p className="py-6 text-center text-sm text-zinc-400">No hay productos activos disponibles.</p>
+              ) : productsFailed ? (
+                <ErrorState
+                  className="py-8"
+                  title="No se pudieron cargar los productos"
+                  message="Revisá la conexión e intentá de nuevo."
+                  onRetry={() => refetchProducts()}
+                />
+              ) : rows.length === 0 ? (
+                <p className="py-6 text-center text-sm text-zinc-400">
+                  {business
+                    ? `El negocio ${BUSINESS_LABELS[business]} no tiene productos activos.`
+                    : 'Seleccioná un reparto para ver sus productos.'}
+                </p>
               ) : (
                 <>
                   <div className="mb-3 flex items-center gap-2">
@@ -411,7 +433,7 @@ export function StockControlFormModal({ type, control, correcting = false, onClo
                       )}
                       {visibleIndexes.map((index) => {
                         const field      = fields[index]
-                        const product    = activeProducts[index]
+                        const product    = rowById.get(field.productId)
                         const rowErrors  = errors.items?.[index]
                         const hasError   = quantityFields.some((f) => !!rowErrors?.[f])
                         const rowHasQty  = Number(watchedItems?.[index]?.totalQuantity) > 0
@@ -480,6 +502,11 @@ export function StockControlFormModal({ type, control, correcting = false, onClo
                 {errors.root.message}
               </p>
             )}
+            {needsQuantity && !productsFailed && (
+              <p id="coffee-quantity-hint" className="mb-3 text-xs font-medium text-amber-700">
+                Un control de café necesita al menos un producto con cantidad.
+              </p>
+            )}
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs text-zinc-400">
                 {loadedCount} producto{loadedCount !== 1 ? 's' : ''} cargado{loadedCount !== 1 ? 's' : ''} · {totalUnits} unidades en total
@@ -495,7 +522,8 @@ export function StockControlFormModal({ type, control, correcting = false, onClo
                 </button>
                 <button
                   type="submit"
-                  disabled={mutation.isPending || productsLoading}
+                  disabled={mutation.isPending || productsLoading || productsFailed || needsQuantity}
+                  aria-describedby={needsQuantity ? 'coffee-quantity-hint' : undefined}
                   className="flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-medium text-white shadow-card transition-colors hover:bg-blue-700 disabled:opacity-50"
                 >
                   {mutation.isPending && <Loader2 size={13} className="animate-spin" />}

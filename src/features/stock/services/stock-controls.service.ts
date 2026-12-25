@@ -1,3 +1,4 @@
+import { toBusiness } from '@/shared/business'
 import { api } from '@/shared/lib/api'
 import type {
   StockControl,
@@ -14,6 +15,11 @@ type ApiResponse<T> = { data: T; message: string }
 type SpringPage<T> = {
   content: T[]
   page: { size: number; number: number; totalElements: number; totalPages: number }
+}
+
+// A backend without businesses only has water controls.
+function toStockControl(dto: StockControl): StockControl {
+  return { ...dto, business: toBusiness(dto.business) }
 }
 
 // The backend has no error codes: "already exists" only appears in its duplicate-control 409
@@ -49,12 +55,12 @@ export async function fetchStockControls(params: StockControlParams): Promise<St
   const { data } = await api.get<ApiResponse<SpringPage<StockControl>>>(
     `/stock-controls?${q.toString()}`
   )
-  return { content: data.data.content, page: data.data.page }
+  return { content: data.data.content.map(toStockControl), page: data.data.page }
 }
 
 export async function fetchStockControlById(id: string): Promise<StockControl> {
   const { data } = await api.get<ApiResponse<StockControl>>(`/stock-controls/${id}`)
-  return data.data
+  return toStockControl(data.data)
 }
 
 export async function createStockControl(formData: StockControlFormData): Promise<StockControl> {
@@ -75,7 +81,7 @@ export async function createStockControl(formData: StockControlFormData): Promis
         observations:     item.observations || undefined,
       })),
     })
-    return data.data
+    return toStockControl(data.data)
   } catch (err) {
     throw new Error(extractMessage(err))
   }
@@ -104,7 +110,7 @@ async function extractRemitoMessage(err: unknown): Promise<string> {
     return 'No se encontró el remito para este control.'
   }
   if (response?.status === 409) {
-    return 'Este control todavía no tiene remito. Se genera cuando la salida se confirma con Aguas.'
+    return 'Este control todavía no tiene número de remito.'
   }
 
   if (response?.data instanceof Blob) {
@@ -132,7 +138,7 @@ export async function fetchRemitoPdf(controlId: string): Promise<Blob> {
 export async function markRemitoPrinted(controlId: string): Promise<StockControl> {
   try {
     const { data } = await api.post<ApiResponse<StockControl>>(`/stock-controls/${controlId}/remito/printed`)
-    return data.data
+    return toStockControl(data.data)
   } catch {
     // The backend's reason is in English; the operator only needs to know to retry.
     throw new Error('Actualizá la lista y, si sigue sin marcar, volvé a imprimirlo.')
@@ -148,7 +154,7 @@ async function extractBatchMessage(err: unknown): Promise<string> {
       const parsed = JSON.parse(await response.data.text()) as { message?: string }
       const routes = [...(parsed.message ?? '').matchAll(/route (\S+):/g)].map((m) => m[1])
       if (routes.length > 0) {
-        return `No se imprimió ningún remito: los repartos ${routes.join(', ')} todavía no tienen remito (falta la confirmación de Aguas). Sacalos de la selección y probá de nuevo.`
+        return `No se imprimió ningún remito: los repartos ${routes.join(', ')} todavía no tienen número de remito. Sacalos de la selección y probá de nuevo.`
       }
     } catch {
       // Body wasn't JSON — fall through to the generic message.
@@ -175,7 +181,7 @@ export async function fetchRemitosPdf(controlIds: string[]): Promise<Blob> {
 export async function markRemitosPrinted(controlIds: string[]): Promise<StockControl[]> {
   try {
     const { data } = await api.post<ApiResponse<StockControl[]>>('/stock-controls/remitos/printed', { ids: controlIds })
-    return data.data
+    return data.data.map(toStockControl)
   } catch {
     // The backend's reason is in English; the operator only needs to know to retry.
     throw new Error('Actualizá la lista y, si siguen sin marcar, volvé a imprimirlos.')
@@ -200,7 +206,7 @@ export async function updateStockControl(
         observations:     item.observations || undefined,
       })),
     })
-    return data.data
+    return toStockControl(data.data)
   } catch (err) {
     throw new Error(extractMessage(err))
   }
@@ -223,7 +229,7 @@ export async function correctStockControl(
         observations:     item.observations || undefined,
       })),
     })
-    return data.data
+    return toStockControl(data.data)
   } catch (err) {
     throw new Error(extractMessage(err))
   }

@@ -12,6 +12,7 @@ import {
   FormSection,
   FormField,
   Combobox,
+  BusinessSelector,
 } from '@/shared/components/ui'
 import { useEscapeKey } from '@/shared/hooks/useEscapeKey'
 
@@ -25,18 +26,19 @@ const fancyTextarea =
   'w-full rounded-lg border border-zinc-200 bg-white shadow-card px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 transition-all duration-150 hover:border-zinc-300 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 disabled:bg-zinc-100 disabled:text-zinc-400 resize-none'
 
 const schema = z.object({
-  // Numbers only: the code becomes the delivery_id sent to Aguas, and Aguas
-  // rejects anything with letters (legacy codes like "rto1" must be migrated).
+  // Numbers only: the code is the route number sent to Aguas and Café, which
+  // reject anything with letters (legacy codes like "rto1" must be migrated).
   code: z
     .string()
     .min(1, 'Requerido')
     .max(50)
-    .regex(/^\d+$/, 'Solo números, sin letras (ej: 1, 2, 9). Aguas rechaza códigos con letras.'),
+    .regex(/^\d+$/, 'Solo números, sin letras (ej: 1, 2, 9).'),
   branchId:     z.string().min(1, 'Seleccionar una sucursal'),
   driverId:     z.string().optional(),
   driver:       z.string().max(150).optional(),
   truckPlate:   z.string().max(20).optional(),
   observations: z.string().max(500).optional(),
+  business:     z.enum(['WATER', 'COFFEE']),
 })
 
 type FormData = z.infer<typeof schema>
@@ -72,8 +74,12 @@ export function DeliveryFormModal({ delivery, onClose, onSuccess }: Props) {
           driver:       d.driver ?? '',
           truckPlate:   d.truckPlate ?? '',
           observations: d.observations ?? '',
+          business:     d.business,
         }
-      : { code: '', branchId: '', driverId: '', driver: '', truckPlate: '', observations: '' }
+      : {
+          code: '', branchId: '', driverId: '', driver: '', truckPlate: '', observations: '',
+          business: 'WATER' as const,
+        }
   }
 
   const {
@@ -98,6 +104,7 @@ export function DeliveryFormModal({ delivery, onClose, onSuccess }: Props) {
         driverId:     data.driverId     || undefined,
         driver:       data.driver       || undefined,
         truckPlate:   data.truckPlate   || undefined,
+        business:     data.business,
         observations: data.observations || undefined,
       }
       return isEditing ? updateDelivery(delivery.id, formData) : createDelivery(formData)
@@ -187,6 +194,18 @@ export function DeliveryFormModal({ delivery, onClose, onSuccess }: Props) {
                       }))}
                     />
                   )}
+                />
+              </FormField>
+              <FormField
+                label="Negocio"
+                error={errors.business?.message}
+                hint="Define qué productos se cuentan y a qué sistema se envían los controles"
+                fullWidth
+              >
+                <Controller
+                  control={control}
+                  name="business"
+                  render={({ field }) => <BusinessSelector value={field.value} onChange={field.onChange} />}
                 />
               </FormField>
             </FormSection>

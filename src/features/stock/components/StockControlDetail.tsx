@@ -3,6 +3,7 @@ import type { StockControl } from '../types'
 import { STOCK_CONTROL_STATUS_CONFIG, STOCK_CONTROL_TYPE_LABELS } from '../constants'
 import { formatDate, formatDateTime } from '@/shared/lib/utils'
 import { RemitoActions } from './RemitoActions'
+import { BusinessBadge } from '@/shared/components/ui'
 import { useControllerName, type ControllerName } from '../hooks/useControllerName'
 
 const CONTROLLER_FALLBACK: Record<Exclude<ControllerName['status'], 'ok'>, string> = {
@@ -47,6 +48,7 @@ export function StockControlDetail({ control, onClose, canPrintRemito }: Props) 
                 >
                   {statusCfg.label}
                 </span>
+                <BusinessBadge business={control.business} />
               </div>
               <h2 className="mt-0.5 text-sm font-semibold text-zinc-900">
                 {control.routeCode} · {control.branchName} · {formatDate(control.controlDate)}

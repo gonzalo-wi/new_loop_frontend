@@ -1,3 +1,4 @@
+import type { Business } from '@/shared/business'
 import type { ID } from '@/shared/types'
 
 /** ARRIVAL: newest load first, as the list always worked. ROUTE: route number, smallest first (ordered by the backend). */
@@ -37,6 +38,8 @@ export type StockControl = {
   branchName: string
   routeId: string
   routeCode: string
+  /** Business of the route; read only. */
+  business: Business
   controllerId: string | null
   controlDate: string
   observations?: string
@@ -46,7 +49,7 @@ export type StockControl = {
   driverRejectionReason?: string | null
   /** Exits only: set once someone sends the remito to the printer from the panel. */
   remitoPrinted: boolean
-  /** Set by Aguas when it confirms an exit; the remito exists only once both are set. */
+  /** Set by the external system when it confirms an exit; the remito exists only once both are set. */
   aguasFormulario?: string | null
   aguasNroRemito?: number | null
   createdAt: string

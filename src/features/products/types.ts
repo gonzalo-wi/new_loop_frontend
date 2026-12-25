@@ -1,3 +1,4 @@
+import type { Business } from '@/shared/business'
 import type { ID, OperationalStatus } from '@/shared/types'
 
 export type ProductType = 'returnable' | 'disposable'
@@ -13,6 +14,7 @@ export type Product = {
   fullEqualsTotal: boolean
   type: ProductType
   unit?: string
+  business: Business
   status: OperationalStatus
   createdAt: string
   updatedAt: string
@@ -28,4 +30,5 @@ export type ProductFormData = {
   fullEqualsTotal: boolean
   type: ProductType
   unit?: string
+  business: Business
 }

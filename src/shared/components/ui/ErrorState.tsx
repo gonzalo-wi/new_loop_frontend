@@ -25,6 +25,7 @@ export function ErrorState({
       </div>
       {onRetry && (
         <button
+          type="button"
           onClick={onRetry}
           className="flex items-center gap-1.5 text-sm text-zinc-600 hover:text-zinc-900 underline underline-offset-2"
         >

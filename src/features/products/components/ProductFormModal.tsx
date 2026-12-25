@@ -6,7 +6,7 @@ import { X, Loader2, Package, Tag, Layers, Recycle, Trash2, Hash } from 'lucide-
 import { useMutation } from '@tanstack/react-query'
 import type { Product, ProductFormData } from '../types'
 import { createProduct, updateProduct } from '../services/products.service'
-import { FormSection, FormField } from '@/shared/components/ui'
+import { FormSection, FormField, BusinessSelector } from '@/shared/components/ui'
 import { PRODUCT_TYPES } from '@/shared/constants'
 import { useEscapeKey } from '@/shared/hooks/useEscapeKey'
 
@@ -35,6 +35,7 @@ const schema = z.object({
   type: z.enum(['returnable', 'disposable']),
   unit: z.string().optional(),
   fullEqualsTotal: z.boolean(),
+  business: z.enum(['WATER', 'COFFEE']),
 })
 
 type FormData = z.infer<typeof schema>
@@ -67,8 +68,9 @@ export function ProductFormModal({ product, onClose, onSuccess }: Props) {
           fullEqualsTotal: product.fullEqualsTotal,
           type:         product.type,
           unit:         product.unit ?? '',
+          business:     product.business,
         }
-      : { type: 'returnable', displayOrder: 1, fullEqualsTotal: false },
+      : { type: 'returnable', displayOrder: 1, fullEqualsTotal: false, business: 'WATER' },
   })
 
   useEffect(() => {
@@ -83,8 +85,9 @@ export function ProductFormModal({ product, onClose, onSuccess }: Props) {
             fullEqualsTotal: product.fullEqualsTotal,
             type:         product.type,
             unit:         product.unit ?? '',
+            business:     product.business,
           }
-        : { type: 'returnable', displayOrder: 1, fullEqualsTotal: false }
+        : { type: 'returnable', displayOrder: 1, fullEqualsTotal: false, business: 'WATER' }
     )
   }, [product, reset])
 
@@ -169,6 +172,18 @@ export function ProductFormModal({ product, onClose, onSuccess }: Props) {
             </FormSection>
 
             <FormSection title="Clasificación" icon={Layers}>
+              <FormField
+                label="Negocio"
+                error={errors.business?.message}
+                hint="Solo aparece en los controles de repartos de este negocio"
+                fullWidth
+              >
+                <Controller
+                  control={control}
+                  name="business"
+                  render={({ field }) => <BusinessSelector value={field.value} onChange={field.onChange} />}
+                />
+              </FormField>
               <FormField label="Tipo" required error={errors.type?.message} fullWidth>
                 <Controller
                   control={control}
