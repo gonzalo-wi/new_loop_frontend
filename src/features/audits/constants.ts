@@ -13,7 +13,7 @@ export const ENTITY_LABELS: Record<string, string> = {
   OrderableProduct:   'Producto pedible',
   AppVersion:         'Versión de la app',
   DispenserMovement:  'Movimiento de dispenser',
-  IntegrationLog:     'Envío a Aguas/Odoo',
+  IntegrationLog:     'Envío a sistema externo',
 }
 
 export const ENTITY_OPTIONS = [
@@ -60,10 +60,12 @@ export const ACTION_LABELS: Record<string, string> = {
   UPDATE_DISPENSER_MOVEMENT: 'Actualizar movimiento de dispenser',
   CANCEL_DISPENSER_MOVEMENT: 'Cancelar movimiento de dispenser',
 
-  RETRY_INTEGRATION: 'Reintentar envío a Aguas/Odoo',
+  RETRY_INTEGRATION: 'Reintentar envío',
 
   SEND_TO_AGUAS:                'Control enviado a Aguas',
   AGUAS_ERROR:                  'Error de envío a Aguas',
+  SEND_TO_CAFE:                 'Control enviado a Café',
+  CAFE_ERROR:                   'Error de envío a Café',
   SEND_DISPENSER_TO_AGUAS:      'Dispensers enviados a Aguas',
   DISPENSER_AGUAS_ERROR:        'Error de dispensers en Aguas',
   SEND_DISPENSER_TO_ODOO:       'Dispensers enviados a Odoo',

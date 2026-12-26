@@ -31,6 +31,8 @@ const ENTITY_NOUNS: Record<string, string> = {
 const SYSTEM_SENTENCES: Record<string, string> = {
   SEND_TO_AGUAS:                'Se envió el control de stock a Aguas',
   AGUAS_ERROR:                  'Falló el envío del control de stock a Aguas',
+  SEND_TO_CAFE:                 'Se envió el control de stock a Café',
+  CAFE_ERROR:                   'Falló el envío del control de stock a Café',
   SEND_DISPENSER_TO_AGUAS:      'Se envió el movimiento de dispensers a Aguas',
   DISPENSER_AGUAS_ERROR:        'Falló el envío del movimiento de dispensers a Aguas',
   SEND_DISPENSER_TO_ODOO:       'Se envió el movimiento de dispensers a Odoo',
@@ -94,7 +96,7 @@ export function describeEvent(log: AuditLog, actor: string): string {
     const who    = log.username ? ` con el usuario «${log.username}»` : ''
     return `Intento de ingreso fallido${who}${reason ? ` (${reason})` : ''}`
   }
-  if (log.action === 'RETRY_INTEGRATION') return `${actor} reintentó un envío a Aguas/Odoo`
+  if (log.action === 'RETRY_INTEGRATION') return `${actor} reintentó un envío`
   if (log.action === 'CREATE_DISPENSER_MOVEMENT') {
     const type = stringField(parseObject(log.newValue), 'type')
     return `${actor} registró ${(type && MOVEMENT_TYPES[type]) ?? 'un movimiento de dispensers'}`

@@ -34,6 +34,7 @@ import {
   ConfirmDialog,
   MetricBlock,
   Panel,
+  BusinessBadge,
 } from '@/shared/components/ui'
 import type { TableColumn } from '@/shared/types'
 import { formatDate } from '@/shared/lib/utils'
@@ -130,7 +131,7 @@ export function ProductsPage() {
 
   const { data: products = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['products'],
-    queryFn: fetchProducts,
+    queryFn: () => fetchProducts(),
   })
 
   const activeCount     = products.filter((p) => p.status === 'active').length
@@ -225,6 +226,12 @@ export function ProductsPage() {
           )}
         </div>
       ),
+    },
+    {
+      key: 'business',
+      header: 'Negocio',
+      width: '90px',
+      render: (p) => <BusinessBadge business={p.business} />,
     },
     {
       key: 'type',

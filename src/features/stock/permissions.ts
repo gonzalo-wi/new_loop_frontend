@@ -18,7 +18,7 @@ export function canPrintRemitos(role: UserRole | undefined): boolean {
 }
 
 // Mirrors the backend rule for POST /stock-controls/{id}/correct: once an entry
-// reached Aguas it can't be edited, only corrected (with a reason) and re-sent.
+// was sent it can't be edited, only corrected (with a reason) and re-sent.
 export function canCorrectStockControl(
   role: UserRole | undefined,
   control: Pick<StockControl, 'type' | 'status'>

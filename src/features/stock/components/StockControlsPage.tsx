@@ -18,6 +18,7 @@ import {
   MetricBlock,
   Combobox,
   Panel,
+  BusinessBadge,
 } from '@/shared/components/ui'
 import type { TableColumn } from '@/shared/types'
 import { formatDate, formatDateTime, localISODate } from '@/shared/lib/utils'
@@ -187,8 +188,13 @@ export function StockControlsPage({ type, title, description, createLabel }: Pro
     {
       key: 'routeCode',
       header: 'Reparto',
-      width: '110px',
-      render: (c) => <span className="font-mono text-xs font-medium text-zinc-600">{c.routeCode}</span>,
+      width: '140px',
+      render: (c) => (
+        <span className="flex items-center gap-2">
+          <span className="font-mono text-xs font-medium text-zinc-600">{c.routeCode}</span>
+          <BusinessBadge business={c.business} />
+        </span>
+      ),
     },
     {
       key: 'branchName',
@@ -256,7 +262,7 @@ export function StockControlsPage({ type, title, description, createLabel }: Pro
               <button
                 onClick={(e) => { e.stopPropagation(); setSelectedControl(c); setShowForm(true) }}
                 className="rounded-md p-1 text-zinc-400 hover:bg-amber-50 hover:text-amber-600"
-                title="Corregir y reenviar a Aguas"
+                title="Corregir y reenviar"
               >
                 <Pencil size={13} />
               </button>

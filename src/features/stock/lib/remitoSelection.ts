@@ -3,7 +3,7 @@ import type { StockControl } from '../types'
 // Same cap as the backend's batch endpoint: a whole day of routes fits.
 export const MAX_REMITO_BATCH = 100
 
-/** Mirrors the backend: only exits confirmed with Aguas have a remito. */
+/** Mirrors the backend: only exits confirmed by the external system have a remito. */
 export function hasRemito(control: StockControl): boolean {
   return control.type === 'EXIT' && !!control.aguasFormulario && control.aguasNroRemito != null
 }

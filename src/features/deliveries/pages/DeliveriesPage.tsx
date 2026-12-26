@@ -15,6 +15,7 @@ import {
   ConfirmDialog,
   MetricBlock,
   Panel,
+  BusinessBadge,
 } from '@/shared/components/ui'
 import type { TableColumn } from '@/shared/types'
 import { formatDate } from '@/shared/lib/utils'
@@ -103,6 +104,12 @@ export function DeliveriesPage() {
           <p className="font-mono text-[10px] text-zinc-400">{d.branchCode}</p>
         </div>
       ),
+    },
+    {
+      key: 'business',
+      header: 'Negocio',
+      width: '90px',
+      render: (d) => <BusinessBadge business={d.business} />,
     },
     {
       key: 'driver',

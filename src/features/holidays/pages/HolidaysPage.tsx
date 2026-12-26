@@ -65,7 +65,7 @@ export function HolidaysPage() {
     <div className="pb-8">
       <PageHeader
         title="Feriados"
-        description="En estas fechas el remito de salida se imprime sin los datos de la empresa. El control se manda a Aguas igual que cualquier otro día."
+        description="En estas fechas el remito de salida se imprime sin los datos de la empresa. El control se envía igual que cualquier otro día."
       />
 
       <div className="space-y-5 px-6">

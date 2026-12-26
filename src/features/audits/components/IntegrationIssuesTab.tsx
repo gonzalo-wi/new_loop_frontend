@@ -189,7 +189,7 @@ export function IntegrationIssuesTab() {
           isError={isError}
           onRetry={() => refetch()}
           getRowKey={issueKey}
-          emptyTitle="Todo llegó a Aguas y Odoo"
+          emptyTitle="No quedan envíos pendientes"
           emptyDescription="No hay controles ni movimientos de dispensers pendientes de envío."
         />
       </Panel>

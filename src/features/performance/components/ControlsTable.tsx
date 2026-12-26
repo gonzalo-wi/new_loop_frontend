@@ -67,7 +67,7 @@ const COLUMNS: Column[] = [
     ) },
   { key: 'corrections', header: 'Correcciones', align: 'right', sortable: true,
     value: (u) => u.controls.corrections, render: (u) => num(u.controls.corrections) },
-  { key: 'integration', header: 'Error Aguas', align: 'right', sortable: true,
+  { key: 'integration', header: 'Error de envío', align: 'right', sortable: true,
     value: (u) => u.controls.controlsWithIntegrationErrors, render: (u) => num(u.controls.controlsWithIntegrationErrors) },
 ]
 

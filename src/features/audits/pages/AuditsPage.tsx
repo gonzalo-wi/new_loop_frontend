@@ -14,7 +14,7 @@ export function AuditsPage() {
     <div className="pb-8">
       <PageHeader
         title="Auditoría"
-        description="Trazabilidad de operaciones: envíos pendientes a Aguas/Odoo, historia de cada dispenser, actividad de usuarios y sistema, correcciones de controles y rendimiento de pedidos por usuario."
+        description="Trazabilidad de operaciones: envíos pendientes a sistemas externos, historia de cada dispenser, actividad de usuarios y sistema, correcciones de controles y rendimiento de pedidos por usuario."
       />
 
       <AuditTabs active={tab} onChange={setTab} />

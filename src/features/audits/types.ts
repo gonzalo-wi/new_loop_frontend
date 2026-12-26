@@ -42,7 +42,7 @@ export type IntegrationIssueKind = 'RETRIES_EXHAUSTED' | 'STUCK' | 'NEVER_SENT' 
 
 export type IntegrationIssue = {
   kind: IntegrationIssueKind
-  integration: string          // AGUAS | ODOO
+  integration: string          // AGUAS | CAFE | ODOO
   operation: string | null     // null when no send was ever attempted
   entityName: string           // StockControl | DispenserMovement
   entityId: string

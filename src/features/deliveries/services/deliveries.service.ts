@@ -1,3 +1,4 @@
+import { toBusiness } from '@/shared/business'
 import { api } from '@/shared/lib/api'
 import type { Delivery, DeliveryFormData, DeliverySummary } from '../types'
 
@@ -12,6 +13,7 @@ type RouteDto = {
   driverId?: string
   driver?: string
   truckPlate?: string
+  business?: string
   active: boolean
   observations?: string
   createdAt: string
@@ -44,6 +46,7 @@ function fromDto(dto: RouteDto): Delivery {
     driverId:     dto.driverId,
     driver:       dto.driver,
     truckPlate:   dto.truckPlate,
+    business:     toBusiness(dto.business),
     status:       dto.active ? 'active' : 'inactive',
     observations: dto.observations,
     createdAt:    dto.createdAt,
@@ -72,6 +75,7 @@ function toCreateDto(data: DeliveryFormData) {
     driverId:     data.driverId     || undefined,
     driver:       data.driver       || undefined,
     truckPlate:   data.truckPlate   || undefined,
+    business:     data.business,
     observations: data.observations || undefined,
   }
 }
@@ -83,6 +87,7 @@ function toUpdateDto(data: DeliveryFormData) {
     driverId:     data.driverId     || undefined,
     driver:       data.driver       || undefined,
     truckPlate:   data.truckPlate   || undefined,
+    business:     data.business,
     observations: data.observations || undefined,
   }
 }

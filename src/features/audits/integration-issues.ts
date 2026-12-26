@@ -33,6 +33,7 @@ const KIND_BADGES: Record<IntegrationIssueKind, Badge> = {
 const INTEGRATION_LABELS: Record<string, string> = {
   AGUAS: 'Aguas',
   ODOO:  'Odoo',
+  CAFE:  'Café',
 }
 
 // Operation codes come from the backend integration services.

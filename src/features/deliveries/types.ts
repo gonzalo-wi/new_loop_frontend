@@ -1,3 +1,4 @@
+import type { Business } from '@/shared/business'
 import type { ID, OperationalStatus } from '@/shared/types'
 
 export type Delivery = {
@@ -9,6 +10,7 @@ export type Delivery = {
   driverId?: string
   driver?: string
   truckPlate?: string
+  business: Business
   status: OperationalStatus
   observations?: string
   createdAt: string
@@ -36,6 +38,7 @@ export type DeliveryFormData = {
   driverId?: string
   driver?: string
   truckPlate?: string
+  business: Business
   observations?: string
 }
 
